@@ -22,6 +22,37 @@ const BarChart =()=> {
 
     const [chartOptions, setChartOptions] = useState({});
 
+    useEffect(()=>{
+        setChartData({
+            labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July','Aug','Sep','Oct','Nov','Dec'],
+            datasets: [
+                {
+                    label: 'Users',
+                    data: [51, 65, 40, 49, 60, 37, 40, 100, 65, 40, 49, 60],
+                    backgroundColor: 'rgb(53,162,235,0.4)',
+                    borderColor: 'rgb(53,162,235)',
+                    borderWidth: 1,
+                },
+                
+            ]
+
+        });
+        // chart options
+        setChartOptions({
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title:{
+                    display:true,
+                    text:'Users By Month',
+                }
+            },
+
+        })
+    },[])
 
   return (
     <>
