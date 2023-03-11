@@ -1,6 +1,7 @@
 import React from 'react'
 import Head from 'next/head'
 import Header from '../components/Header'
+import TopCards from '../components/TopCards'
 
 function dashboard() {
   return (
@@ -13,6 +14,7 @@ function dashboard() {
         </Head>
         <main className='bg-gray-100 min-h-screen'>
             <Header/>
+            <TopCards/>
         </main>
        </>
   )
