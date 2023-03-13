@@ -1,17 +1,38 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image';
 import { RxSketchLogo, RxDashboard, RxPerson } from 'react-icons/rx';
 import { FiSettings } from 'react-icons/fi';
 import { HiOutlineShoppingBag } from 'react-icons/hi';
+import { useRecoilState, useRecoilValue } from 'recoil';
+import { loggedInState } from '@/recoil_state';
+
+
 const Sidebar = ({children}) => {
+
+    const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
+
+    console.log("recoil value");
+    console.log(loggedInValue);
+    
+    // solving hydration issue
+    const [hasMounted, setHasMounted] = React.useState(false);
+    useEffect(()=>{
+        setHasMounted(true);
+    },[]);
+    if(!hasMounted){
+        return null;
+    }
+    
   return (
-    <div className='flex'>
-        <div className="fixed w-20 h-screen p-4 bg-white border-r-[1px] flex flex-col justify-between ">
-            <div className='flex flex-col items-center'>
+    <div className=' flex'>
+        <div className={ loggedInValue ? `w-20 sm:w-40 border-r-[1px]  h-screen p-4 bg-white  flex flex-col justify-between `: ``   }>
+        
+            <div className={loggedInValue ? ` flex flex-col items-center `: `hidden`}>
                 <Link href='/dashboard'>
-                    <div className='bg-purple-800 text-white p-3 rounded-lg inline-block'>
+                    <div className='flex space-x-2 items-center bg-purple-800 text-white p-3 rounded-lg'>
                         <RxSketchLogo size={20} />
+                        <p className='hidden sm:inline-flex'>Dashboard</p>
                     </div>
                 </Link>
 
@@ -43,7 +64,7 @@ const Sidebar = ({children}) => {
             </div>
         </div>
 
-        <main className='ml-20 w-full'>{children}</main>
+        <main className={loggedInValue ? `ml-20 w-full` : `w-full` }>{children}</main>
     </div>
   )
 }
