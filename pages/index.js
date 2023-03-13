@@ -73,9 +73,7 @@ export default function Home() {
                     <a href="#" className="text-sm text-teal-500 hover:underline ml-auto">Lost Password?</a>
                 </div>
                 <button type="button" className="text-white bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:ring-cyan-200 font-medium rounded-lg text-base px-5 py-3 w-full sm:w-auto text-center" onClick={()=>loginUser() }> Login to your account</button>
-                <div className="text-sm font-medium text-gray-500">
-                    Not registered? <a href="" className="text-teal-500 hover:underline">Create account</a>
-                </div>
+               
             </form>
         </div>
     </div>
