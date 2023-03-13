@@ -7,7 +7,9 @@ import {
   useRecoilState,
   useRecoilValue,
 } from 'recoil';
+import { RecoilEnv } from 'recoil';
 
+RecoilEnv.RECOIL_DUPLICATE_ATOM_KEY_CHECKING_ENABLED = false;
 export default function App({ Component, pageProps }) {
   return (
     <RecoilRoot>
