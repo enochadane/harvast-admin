@@ -43,27 +43,27 @@ const Sidebar = ({children}) => {
                 <span className='border-b-[1px] border-gray-200 w-full p-2'></span>
 
                 <Link href='/dashboard'>
-                    <div className='flex space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg'>
+                    <div className='flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg'>
                         <RxDashboard size={20} />
                         <p className='hidden sm:inline-flex'>Dashboard</p>
                     </div>
                 </Link>
 
                 <Link href='/users'>
-                    <div className='flex space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg w-full '>
+                    <div className='flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg w-full '>
                         <RxPerson size={20} />
                         <p className='hidden sm:inline-flex'>Users</p>
                     </div>
                 </Link>
 
-                <div className='flex space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg w-full '>
+                <div className='flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg w-full '>
                     <BiMessageSquareEdit size={20} />
                     <p className='hidden sm:inline-flex'>Notices</p>
                 </div>
         
 
                 
-                <div className='flex space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ' onClick={()=>logout()}>
+                <div className='flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ' onClick={()=>logout()}>
                     <FiLogOut size={20} />
                     <p className='hidden sm:inline-flex'>Logout</p>
                 </div>
