@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image';
 import { RxSketchLogo, RxDashboard, RxPerson } from 'react-icons/rx';
 import { FiLogOut } from 'react-icons/fi';
-import { HiOutlineShoppingBag } from 'react-icons/hi';
+import { BiMessageSquareEdit } from 'react-icons/bi';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { loggedInState } from '@/recoil_state';
 
@@ -56,6 +56,10 @@ const Sidebar = ({children}) => {
                     </div>
                 </Link>
 
+                <div className='flex space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg w-full '>
+                    <BiMessageSquareEdit size={20} />
+                    <p className='hidden sm:inline-flex'>Notices</p>
+                </div>
         
 
                 
