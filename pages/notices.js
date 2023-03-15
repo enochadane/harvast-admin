@@ -99,7 +99,7 @@ function Notices() {
            <Header title={"Notices"}/>
            {
                loading ? 
-               <div class="flex items-center justify-center space-x-2">
+               <div class="flex items-center justify-center space-x-2 mt-4">
                    <div
                        className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] text-purple-500 motion-reduce:animate-[spin_1.5s_linear_infinite]"
                        role="status">
@@ -109,12 +109,12 @@ function Notices() {
    
                :
    
-               <div className='p-4 bg-white'>
+               <div className='p-4 bg-white mt-3'>
                    <div className="grid justify-items-end p-2">
                        <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by content' onChange={()=>handleFilter(event)} />
                    </div>
                    <DataTable columns={columns} data={records} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
-           </div>
+            </div>
            }
            
        </main>
