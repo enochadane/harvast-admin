@@ -6,6 +6,7 @@ import Head from 'next/head';
 import Header from '../components/Header'
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
+import moment from 'moment';
 
 function Users() {
 
@@ -30,8 +31,23 @@ function Users() {
         selector: row => row.phone
     },
     {
+        name: "App Version",
+        selector: row => row.appVersion,
+        sortable: true
+    },
+    {
+        name: "Has BugSee",
+        selector: row => row.hasBugSee,
+        sortable: true
+    },
+    {
+        name: "Status",
+        selector: row => row.status,
+        sortable: true
+    },
+    {
         name: "Date Joined",
-        selector: row => row.createdAt,
+        selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
         sortable: true
     }
  ]
@@ -88,7 +104,7 @@ function Users() {
         <Header title={"Users"}/>
         {
             loading ? 
-            <div class="flex items-center justify-center space-x-2">
+            <div class="flex items-center justify-center space-x-2 mt-4">
                 <div
                     className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] text-purple-500 motion-reduce:animate-[spin_1.5s_linear_infinite]"
                     role="status">
@@ -98,7 +114,7 @@ function Users() {
 
             :
 
-            <div className='p-4 bg-white'>
+            <div className='p-4 bg-white mt-4'>
                 <div className="grid justify-items-end p-2">
                     <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by name' onChange={()=>handleFilter(event)} />
                 </div>

@@ -6,6 +6,7 @@ import Head from 'next/head';
 import Header from '../components/Header'
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
+import moment from 'moment';
 
 
 function Notices() {
@@ -27,11 +28,11 @@ function Notices() {
        },
        {
            name: "ACTIVE FROM",
-           selector: row => row.activeFrom
+           selector: row => moment(row.activeFrom).format('MMMM Do YYYY, h:mm:ss a')
        },
        {
            name: "ACTIVE TO",
-           selector: row => row.activeTo,
+           selector: row => moment(row.activeTo).format('MMMM Do YYYY, h:mm:ss a'),
            sortable: true
        },
        {
@@ -41,7 +42,7 @@ function Notices() {
         },
        {
         name: "CREATED AT",
-        selector: row => row.createdAt,
+        selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
         sortable: true
     }
     ]
