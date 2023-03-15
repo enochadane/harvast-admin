@@ -85,7 +85,7 @@ function Users() {
             :
 
             <div className='p-4'>
-                <DataTable columns={columns} data={data} pagination paginationComponentOptions={paginationComponentOptions}/>
+                <DataTable columns={columns} data={data} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
         </div>
         }
         
