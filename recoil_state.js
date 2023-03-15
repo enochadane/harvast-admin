@@ -9,6 +9,16 @@ const loggedInState = atom({
     effects_UNSTABLE: [persistAtom],
 });
 
+const showCreateNoticeModal = atom({
+    key: "create-notice-modal",
+    default: false,
+});
+
+const noticeData = atom({
+    key: "notice-data",
+    default: {},
+});
+
 export {
-    loggedInState,
+    loggedInState,showCreateNoticeModal
 };

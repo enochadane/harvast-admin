@@ -7,13 +7,24 @@ import Header from '../components/Header'
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import moment from 'moment';
-
+import { showCreateNoticeModal } from '../recoil_state'
+import CreateNoticeModal from '../components/CreateNoticeModal';
+import { useRecoilState } from 'recoil';
 
 function Notices() {
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [ records, setRecords ] = useState(data);
-   
+    const [showModal, setShowModal] = useRecoilState(showCreateNoticeModal);
+
+    const handleButtonClick = (e, id) => {
+        e.preventDefault();
+        console.log("Row Id", id);
+        console.log(e)
+        setShowModal(true);
+    };
+
+
    
     const columns = [
        {
@@ -41,9 +52,20 @@ function Notices() {
             sortable: true
         },
        {
-        name: "CREATED AT",
-        selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
-        sortable: true
+            name: "CREATED AT",
+            selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
+            sortable: true
+       },
+       {
+        name: "ACTION",
+        button: true,
+        cell: (row) => (
+            <button
+                className="bg-blue-800 rounded-md text-white p-2"
+                onClick={(e) => handleButtonClick(e, row.uuid)}>
+                Update
+            </button>
+        ),
     }
     ]
    
@@ -116,6 +138,10 @@ function Notices() {
                    </div>
                    <DataTable columns={columns} data={records} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
             </div>
+           }
+
+           {
+            showModal  ? <CreateNoticeModal /> : <></>
            }
            
        </main>

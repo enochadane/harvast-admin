@@ -15,7 +15,12 @@ const Sidebar = ({children}) => {
     
     // solving hydration issue
     const [hasMounted, setHasMounted] = React.useState(false);
-    const currentRoute = window.location.pathname;
+    let currentRoute = '';
+
+    if (typeof window !== "undefined") {
+        const currentRoute = window.location.pathname;
+      }
+
     useEffect(()=>{
         setHasMounted(true);
         // get current route
@@ -28,7 +33,7 @@ const Sidebar = ({children}) => {
             setActivePage('notices');
         }
     },[currentRoute]);
-    
+
     if(!hasMounted){
         return null;
     }
