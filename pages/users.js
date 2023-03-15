@@ -1,16 +1,47 @@
-import React, { useEffect, useState,useCallback } from 'react'
+import React, { useEffect, useState,useCallback, use } from 'react'
 import { data } from "../data/data";
 import { AiOutlineUser } from 'react-icons/ai';
 import { BsThreeDotsVertical} from 'react-icons/bs';
 import Head from 'next/head';
 import Header from '../components/Header'
 import axios from 'axios';
+import DataTable from 'react-data-table-component';
 
 function Users() {
 
   const [data, setData] = useState([]);
  const [loading, setLoading] = useState(true);
 
+
+ const columns = [
+    {
+        name: "Name",
+        selector: row=> row.firstName + " " + row.lastName,
+        sortable: true
+    },
+    {
+        name: "Email",
+        selector: row => row.email,
+        sortable: true
+    },
+    {
+        name: "Phone Number",
+        selector: row => row.phone
+    },
+    {
+        name: "Date Joined",
+        selector: row => row.createdAt,
+        sortable: true
+    }
+ ]
+
+ 
+ const paginationComponentOptions = {
+    rowsPerPageText: 'Rows Per Page',
+    rangeSeparatorText: 'of',
+    selectAllRowsItem: true,
+    selectAllRowsItemText: 'All Users',
+};
 
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -21,12 +52,15 @@ function Users() {
                 console.log(data);
                 setData(data.agents);
                 setLoading(false);
+                
             }).catch((err)=>{
                 console.log(err);
             }) };
      getUsers();
     
-  },[])
+  },[]);
+
+
 
   return (
     <>
@@ -51,38 +85,7 @@ function Users() {
             :
 
             <div className='p-4'>
-            <div className="w-full m-auto p-4 border rounded-lg bg-white overflow-y-auto">
-                <div className='my-3 p-2 grid grid-cols-2  sm:grid-cols-3  md:grid-cols-4 items-center justify-between cursor-pointer'>
-                    <span> Name</span>
-                    <span className='sm:text-left text-right'>Email</span>
-                    <span className='hidden md:grid'>Phone Number</span>
-                    <span className='hidden md:grid'>Date Joined </span>
-                </div>
-                <ul>
-                    {
-                    data.map((user, id) => (
-                        <li key={id} className='bg-gray-50 hover:bg-gray-100 rounded-lg my-3 p-2 grid grid-cols-2  sm:grid-cols-3  md:grid-cols-4 items-center justify-between cursor-pointer'>
-                            <div className='flex items-center'>
-                                <div className='bg-purple-100 p-3 rounded-full'>
-                                    <AiOutlineUser className=" text-purple-800" />
-                                </div>
-                                <p className='pl-4'>
-                                    {user.firstName} {user.lastName}
-                                 </p>
-                            </div>
-                            
-                            <p className='text-gray-600 sm:text-left text-right'>{ user.email } </p>
-                            <p className='hidden md:flex'>{user.phone} </p>
-                            
-                            <div className='hidden sm:flex justify-between items-center'>
-                                <p className='hidden md:flex'>{user.createdAt}</p>
-                                <BsThreeDotsVertical />
-                            </div>
-                        </li>
-                        ))
-                    }
-                </ul>
-            </div>
+                <DataTable columns={columns} data={data} pagination paginationComponentOptions={paginationComponentOptions}/>
         </div>
         }
         
