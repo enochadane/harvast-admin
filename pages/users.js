@@ -1,13 +1,32 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState,useCallback } from 'react'
 import { data } from "../data/data";
 import { AiOutlineUser } from 'react-icons/ai';
 import { BsThreeDotsVertical} from 'react-icons/bs';
 import Head from 'next/head';
 import Header from '../components/Header'
+import axios from 'axios';
 
-function Users({users}) {
+function Users() {
 
-  const [data, setData] = useState(users.agents);
+  const [data, setData] = useState([]);
+ const [loading, setLoading] = useState(true);
+
+
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(  () => {
+    const getUsers = async () => { 
+        await axios.get("https://app.dev-api.qanvass.net/dev/list-agents")
+            .then(({data})=>{
+                console.log(data);
+                setData(data.agents);
+                setLoading(false);
+            }).catch((err)=>{
+                console.log(err);
+            }) };
+     getUsers();
+    
+  },[])
 
   return (
     <>
@@ -19,7 +38,19 @@ function Users({users}) {
     </Head>
     <main className='bg-gray-100 min-h-screen'>
         <Header title={"Users"}/>
-        <div className='p-4'>
+        {
+            loading ? 
+            <div class="flex items-center justify-center space-x-2">
+                <div
+                    className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] text-purple-500 motion-reduce:animate-[spin_1.5s_linear_infinite]"
+                    role="status">
+                    <span class="!absolute !-m-px !h-px !w-px !overflow-hidden !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">Loading...</span>
+                </div>
+            </div>
+
+            :
+
+            <div className='p-4'>
             <div className="w-full m-auto p-4 border rounded-lg bg-white overflow-y-auto">
                 <div className='my-3 p-2 grid grid-cols-2  sm:grid-cols-3  md:grid-cols-4 items-center justify-between cursor-pointer'>
                     <span> Name</span>
@@ -53,6 +84,8 @@ function Users({users}) {
                 </ul>
             </div>
         </div>
+        }
+        
     </main>
    </>
   )
@@ -61,13 +94,13 @@ function Users({users}) {
 export default Users
 
 // get server side props
-export async function getServerSideProps(context) {
-    const res = await fetch('https://app.dev-api.qanvass.net/dev/list-agents')
-    const data = await res.json()
+// export async function getServerSideProps(context) {
+//     const res = await fetch('https://app.dev-api.qanvass.net/dev/list-agents')
+//     const data = await res.json()
     
-    return {
-        props: {
-            users: data
-        }
-    }
-}
+//     return {
+//         props: {
+//             users: data
+//         }
+//     }
+// }
