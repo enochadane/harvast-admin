@@ -11,6 +11,7 @@ function Users() {
 
   const [data, setData] = useState([]);
  const [loading, setLoading] = useState(true);
+ const [ records, setRecords ] = useState(data);
 
 
  const columns = [
@@ -35,6 +36,18 @@ function Users() {
     }
  ]
 
+ function handleFilter(event){
+    const value = event.target.value;
+    // filter out all the records that do not match the search value
+
+    const filteredData = data.filter(item => {
+        if(item.firstName !==null){
+            return item.firstName.toLowerCase().includes(value.toLowerCase());
+        }
+        
+    });
+    setRecords(filteredData);
+ }
  
  const paginationComponentOptions = {
     rowsPerPageText: 'Rows Per Page',
@@ -51,6 +64,7 @@ function Users() {
             .then(({data})=>{
                 console.log(data);
                 setData(data.agents);
+                setRecords(data.agents);
                 setLoading(false);
                 
             }).catch((err)=>{
@@ -84,8 +98,11 @@ function Users() {
 
             :
 
-            <div className='p-4'>
-                <DataTable columns={columns} data={data} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
+            <div className='p-4 bg-white'>
+                <div className="grid justify-items-end p-2">
+                    <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by name' onChange={()=>handleFilter(event)} />
+                </div>
+                <DataTable columns={columns} data={records} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
         </div>
         }
         
