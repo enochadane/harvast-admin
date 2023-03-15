@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image';
 import { RxSketchLogo, RxDashboard, RxPerson } from 'react-icons/rx';
@@ -11,11 +11,21 @@ import { loggedInState } from '@/recoil_state';
 const Sidebar = ({children}) => {
 
     const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
+    const [activePage, setActivePage] = useState('dashboard');
     
     // solving hydration issue
     const [hasMounted, setHasMounted] = React.useState(false);
     useEffect(()=>{
         setHasMounted(true);
+        // get current route
+        const currentRoute = window.location.pathname;
+        if(currentRoute === '/dashboard'){
+            setActivePage('dashboard');
+        }else if(currentRoute === '/users'){
+            setActivePage('users');
+        }else if(currentRoute === '/notices'){
+            setActivePage('notices');
+        }
     },[]);
     if(!hasMounted){
         return null;
@@ -34,7 +44,7 @@ const Sidebar = ({children}) => {
         
             <div className={loggedInValue ? ` flex flex-col  `: `hidden`}>
                 <Link href='/dashboard'>
-                    <div className='flex space-x-2 items-center bg-purple-800 text-white p-3 rounded-lg text-left'>
+                    <div className='flex space-x-2 items-center bg-gray-100  p-3 rounded-lg text-left'>
                         <RxSketchLogo size={20} />
                         <p className='hidden sm:inline-flex'>Harvast</p>
                     </div>
@@ -43,23 +53,25 @@ const Sidebar = ({children}) => {
                 <span className='border-b-[1px] border-gray-200 w-full p-2'></span>
 
                 <Link href='/dashboard'>
-                    <div className='flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg'>
+                    <div className={`flex items-center space-x-2  hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ${activePage==='dashboard' ? `bg-purple-800 text-white` : `bg-gray-100` }` }>
                         <RxDashboard size={20} />
                         <p className='hidden sm:inline-flex'>Dashboard</p>
                     </div>
                 </Link>
 
                 <Link href='/users'>
-                    <div className='flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg w-full '>
+                    <div className={`flex items-center space-x-2  hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ${activePage==='users' ? `bg-purple-800 text-white` : `bg-gray-100` }` }>
                         <RxPerson size={20} />
                         <p className='hidden sm:inline-flex'>Users</p>
                     </div>
                 </Link>
 
-                <div className='flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg w-full '>
-                    <BiMessageSquareEdit size={20} />
-                    <p className='hidden sm:inline-flex'>Notices</p>
-                </div>
+                <Link href='/notices'>
+                    <div className={`flex items-center space-x-2  hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ${activePage==='notices' ? `bg-purple-800 text-white` : `bg-gray-100` }` }>
+                        <BiMessageSquareEdit size={20} />
+                        <p className='hidden sm:inline-flex'>Notices</p>
+                    </div>
+                </Link>
         
 
                 
