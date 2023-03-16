@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import Image from 'next/image'
-import { loggedInState } from '../recoil_state'
+import { loggedInState,jwtToken } from '../recoil_state'
  import { useRecoilState, useSetRecoilState } from 'recoil';
 import axios from 'axios';
 import { useState } from 'react';
@@ -10,6 +10,8 @@ export default function Home() {
   const loginUrl = "https://app.dev-api.qanvass.net/dev/login";
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
+  const [jwtTokenValue, setJwtTokenValue] = useRecoilState(jwtToken);
 
   const  loginUser= async()=>{
     console.log("Login User")
@@ -30,7 +32,11 @@ export default function Home() {
     }).then(({data})=>{
           
         console.log("logged in successfully");
-        console.log(data);
+        setJwtTokenValue(data.message.accessToken.jwtToken);
+            // setLoggedIn(true);
+        setLoggedInValue(true);
+        // redirect to /dashboard page
+        window.location.href = '/dashboard';
           
           setLoading(false);
       }).catch((err)=>{
@@ -46,21 +52,12 @@ export default function Home() {
           setLoading(false);
       });
 
-    // if(email =='admin@wocketship.com' && password == 'admin1234' )
-    // {
-    //    // setLoggedIn(true);
-    //   setLoggedInValue(true);
-    //   // redirect to /dashboard page
-    //   window.location.href = '/dashboard';
-
-    // }else{
-    //   alert('Invalid credentials');
-    // }
+   
 
    
   }
 
-  const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
+  
 
   return (
     <>

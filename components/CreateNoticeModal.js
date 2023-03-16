@@ -26,7 +26,7 @@ function CreateNoticeModal() {
             setStatus(notice.status)
           
         }
-    },[]);
+    },[notice]);
 
     const actionButton=async()=>{
       console.log("clicked");
