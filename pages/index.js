@@ -4,6 +4,7 @@ import { loggedInState,jwtToken } from '../recoil_state'
  import { useRecoilState, useSetRecoilState } from 'recoil';
 import axios from 'axios';
 import { useState } from 'react';
+import LoadingComponent from '@/components/LoadingComponent';
 
 export default function Home() {
   // const  setLoggedIn = us(loggedInState);
@@ -106,9 +107,14 @@ export default function Home() {
                     </div>
                     <a href="#" className="text-sm text-teal-500 hover:underline ml-auto">Lost Password?</a>
                 </div>
-                <button type="button" className="text-white bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:ring-cyan-200 font-medium rounded-lg text-base px-5 py-3 w-full sm:w-auto text-center" onClick={()=>loginUser() }>
-                   Login
-                </button>
+
+                {
+                  loading ?   <LoadingComponent/>:
+                    <button type="button" className="text-white bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:ring-cyan-200 font-medium rounded-lg text-base px-5 py-3 w-full sm:w-auto text-center" onClick={()=>loginUser() }>
+                    Login
+                  </button>
+                }
+               
                
             </form>
         </div>
