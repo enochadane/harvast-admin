@@ -7,6 +7,7 @@ import Header from '../components/Header'
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import moment from 'moment';
+import LoadingComponent from '@/components/LoadingComponent';
 
 function Users() {
 
@@ -103,16 +104,7 @@ function Users() {
     <main className='bg-gray-100 min-h-screen p-2'>
         <Header title={"Users"}/>
         {
-            loading ? 
-            <div class="flex items-center justify-center space-x-2 mt-4">
-                <div
-                    className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] text-purple-500 motion-reduce:animate-[spin_1.5s_linear_infinite]"
-                    role="status">
-                    <span class="!absolute !-m-px !h-px !w-px !overflow-hidden !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">Loading...</span>
-                </div>
-            </div>
-
-            :
+            loading ?  <LoadingComponent/> :
 
             <div className='p-4 bg-white mt-4'>
                 <div className="grid justify-items-end p-2">
