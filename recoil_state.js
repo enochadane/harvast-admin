@@ -19,6 +19,12 @@ const noticeData = atom({
     default: {},
 });
 
+const jwtToken = atom({
+    key:'jwt-token',
+    default: '',
+    effects_UNSTABLE: [persistAtom],
+})
+
 export {
-    loggedInState,showCreateNoticeModal
+    loggedInState,showCreateNoticeModal, noticeData,jwtToken
 };

@@ -1,10 +1,55 @@
-import { showCreateNoticeModal } from '@/recoil_state';
-import React from 'react'
+import { noticeData, showCreateNoticeModal } from '@/recoil_state';
+import React, { useEffect, useState } from 'react'
 import { useRecoilState } from 'recoil';
 
 function CreateNoticeModal() {
 
     const [showModal, setShowModal] = useRecoilState(showCreateNoticeModal);
+    const [notice, setNotice] = useRecoilState(noticeData);
+    const [mode, setMode] = useState("create");
+
+    const [title, setTitle] = useState("");
+    const [description, setDescription] = useState("");
+    const [activeFrom, setActiveFrom] = useState("");
+    const [activeTo, setActiveTo] = useState("");
+    const [status, setStatus] = useState("");
+    const [createdAt, setCreatedAt] = useState("");
+
+    useEffect(()=>{
+        console.log("Notice", notice)
+        if(notice.uuid){
+            setMode("edit")
+            setTitle(notice.title)
+            setDescription(notice.description)
+            setActiveFrom(notice.activeFrom)
+            setActiveTo(notice.activeTo)
+            setStatus(notice.status)
+          
+        }
+    },[]);
+
+    const actionButton=async()=>{
+      console.log("clicked");
+      // validate if title and description are set
+      if(title.trim() === ''){
+        alert("Please enter valid title");
+      }else if(description.trim() === ''){
+        alert("please enter valid description")
+      }
+      await axios.post("https://app.dev-api.qanvass.net/dev/notice")
+        .then(({data})=>{
+            console.log(data);
+            setData(data.notices);
+            setRecords(data.notices);
+            setLoading(false);
+            
+        }).catch((err)=>{
+            console.log(err);
+            setLoading(false);
+        }) 
+    }
+
+   
 
   return (
     <div className="relative z-10" aria-labelledby="modal-title" role="dialog" aria-modal="true">
@@ -35,30 +80,38 @@ function CreateNoticeModal() {
           <div className="sm:flex sm:items-start">
             <div className='flex flex-col  w-full'>
                 <div className='pb-2'>
-                    <p>Create Notice</p>
+                  {
+                      mode === "create" ? <p className='text-lg font-bold'>Create Notice</p> : <p className='text-lg font-bold'>Edit Notice</p>
+                  }
+                  
                 </div>
                <div className='pb-2 flex flex-col'>
                 <p className='text-sm text-gray-500'>Title</p>
-                <input type="text" placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" />
+                <input type="text" placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" name="title" defaultValue={title}  onChange={ (e)=> setTitle(e.target.value) }/>
                </div>
                <div className='pb-2 flex flex-col'>
                 <p className="text-sm text-gray-500">Description</p>
-                <textarea type="text" rows={4} placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" />
+                <textarea type="text" rows={4} placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" defaultValue={description}  onChange={ (e)=> setDescription(e.target.value) }/>
                </div>
                <div className='pb-2 flex flex-col'>
                 <p className="text-sm text-gray-500">Status</p>
-                <select name="" id="">
-                    <option value=""></option>
-                    <option value=""></option>
+                <select name="" id="" className='flex-grow border border-gray-200 focus:outline-none rounded-md p-2' value={status} onChange={ (e)=>setStatus(e.target.value)  } >
+                  <option value="" disabled>Select</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
                 </select>
-                <input type="text" placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" />
+                {/* <input type="text" placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" /> */}
                </div>
             </div>
           </div>
         </div>
         <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
-          <button type="button" className="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto">Deactivate</button>
-          <button type="button" className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto"
+          <button type="button" className="inline-flex w-full justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto" onClick={()=>actionButton()}>
+            {
+                mode === "create" ? "Create" : "Update"
+            }
+          </button>
+          <button type="button" className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-200 sm:mt-0 sm:w-auto"
           onClick={()=>setShowModal(false)}>Cancel</button>
         </div>
       </div>

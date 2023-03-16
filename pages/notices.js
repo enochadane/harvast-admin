@@ -7,7 +7,7 @@ import Header from '../components/Header'
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import moment from 'moment';
-import { showCreateNoticeModal } from '../recoil_state'
+import { showCreateNoticeModal, noticeData } from '../recoil_state'
 import CreateNoticeModal from '../components/CreateNoticeModal';
 import { useRecoilState } from 'recoil';
 
@@ -16,12 +16,14 @@ function Notices() {
     const [loading, setLoading] = useState(true);
     const [ records, setRecords ] = useState(data);
     const [showModal, setShowModal] = useRecoilState(showCreateNoticeModal);
+    const [notice, setNotice] = useRecoilState(noticeData);
 
-    const handleButtonClick = (e, id) => {
+    const handleButtonClick = (e, row) => {
         e.preventDefault();
-        console.log("Row Id", id);
+        console.log("Row", row);
         console.log(e)
         setShowModal(true);
+        setNotice(row)
     };
 
 
@@ -62,7 +64,7 @@ function Notices() {
         cell: (row) => (
             <button
                 className="bg-blue-800 rounded-md text-white p-2"
-                onClick={(e) => handleButtonClick(e, row.uuid)}>
+                onClick={(e) => handleButtonClick(e, row)}>
                 Update
             </button>
         ),
