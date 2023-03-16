@@ -1,7 +1,7 @@
 import React, { useEffect, useState,useCallback, use } from 'react'
 import { data } from "../data/data";
-import { AiOutlineUser } from 'react-icons/ai';
-import { BsThreeDotsVertical} from 'react-icons/bs';
+import { AiOutlineEdit, AiOutlineUser } from 'react-icons/ai';
+import { TbTrashX } from 'react-icons/tb';
 import Head from 'next/head';
 import Header from '../components/Header'
 import axios from 'axios';
@@ -27,47 +27,69 @@ function Notices() {
         setNotice(row)
     };
 
+    const handleDelete = (e, row) => {
+        e.preventDefault();
+        console.log("Row", row);
+        console.log(e)
+    }
+
 
    
     const columns = [
        {
            name: "TITLE",
            selector: row=> row.title,
-           sortable: true
+           sortable: true,
+           
        },
        {
            name: "DESCRIPTION",
            selector: row => row.description,
-           sortable: true
+           sortable: true,
+           
        },
        {
            name: "ACTIVE FROM",
-           selector: row => moment(row.activeFrom).format('MMMM Do YYYY, h:mm:ss a')
+           selector: row => moment(row.activeFrom).format('MMMM Do YYYY, h:mm:ss a'),
+           
        },
        {
            name: "ACTIVE TO",
            selector: row => moment(row.activeTo).format('MMMM Do YYYY, h:mm:ss a'),
-           sortable: true
+           sortable: true,
+           
        },
        {
             name: "STATUS",
             selector: row => row.status,
-            sortable: true
+            sortable: true,
+            
         },
        {
             name: "CREATED AT",
             selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
-            sortable: true
+            sortable: true,
+            
+            
        },
        {
         name: "ACTION",
         button: true,
+        
         cell: (row) => (
-            <button
+           <div className='flex space-x-2'>
+             <button
                 className="bg-blue-800 rounded-md text-white p-2"
                 onClick={(e) => handleButtonClick(e, row)}>
-                Update
+                <AiOutlineEdit />
             </button>
+            <button
+                className="bg-red-500 rounded-md text-white p-2"
+                onClick={(e) => handleDelete(e, row)}>
+                <TbTrashX />
+            </button>
+           </div>
+            
         ),
     }
     ]
@@ -124,9 +146,7 @@ function Notices() {
        <main className='bg-gray-100 min-h-screen p-2'>
            <Header title={"Notices"}/>
            {
-               loading ? <LoadingComponent/>
-   
-               :
+               loading ? <LoadingComponent/>:
    
                <div className='p-4 bg-white mt-3'>
                    <div className="grid justify-items-end p-2">

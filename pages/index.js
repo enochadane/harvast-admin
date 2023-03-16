@@ -32,8 +32,7 @@ export default function Home() {
       password: password
     }).then(({data})=>{
           
-        console.log("logged in successfully");
-        console.log(data.message.accessToken.jwtToken);
+   
         setJwtTokenValue(data.message.idToken.jwtToken);
             // setLoggedIn(true);
         setLoggedInValue(true);
