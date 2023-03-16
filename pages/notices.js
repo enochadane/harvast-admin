@@ -11,6 +11,7 @@ import { showCreateNoticeModal, noticeData, jwtToken } from '../recoil_state'
 import CreateNoticeModal from '../components/CreateNoticeModal';
 import { useRecoilState } from 'recoil';
 import LoadingComponent from '../components/LoadingComponent';
+import Swal from 'sweetalert2';
 
 function Notices() {
     const [data, setData] = useState([]);
@@ -18,6 +19,7 @@ function Notices() {
     const [ records, setRecords ] = useState(data);
     const [showModal, setShowModal] = useRecoilState(showCreateNoticeModal);
     const [notice, setNotice] = useRecoilState(noticeData);
+    const [ token, setToken] = useRecoilState(jwtToken);
 
     const handleButtonClick = (e, row) => {
         e.preventDefault();
@@ -31,6 +33,39 @@ function Notices() {
         e.preventDefault();
         console.log("Row", row);
         console.log(e)
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+          }).then(async (result) => {
+            if (result.isConfirmed) {
+                setLoading(true);
+                await axios.delete("https://app.dev-api.qanvass.net/dev/notice/"+row.uuid,{
+                    headers: {
+                      Authorization: 'Bearer ' + token
+                    }
+                  })
+                  .then(({data})=>{
+                    console.log("deleting")
+                      console.log(data);
+                      setShowModal(false);
+                      getNotices();
+                      setLoading(false);
+                  }).catch((err)=>{
+                      console.log(err);
+                      setLoading(false);
+                  }) 
+              Swal.fire(
+                'Deleted!',
+                'Notice has been deleted successfully.',
+                'success'
+              )
+            }
+          })
     }
 
 
@@ -114,21 +149,22 @@ function Notices() {
        selectAllRowsItemText: 'All Users',
    };
    
+    const getNotices = async () => { 
+    await axios.get("https://app.dev-api.qanvass.net/dev/notice")
+        .then(({data})=>{
+            console.log(data);
+            setData(data.notices);
+            setRecords(data.notices);
+            setLoading(false);
+            
+        }).catch((err)=>{
+            console.log(err);
+            setLoading(false);
+        }) };
    
      // eslint-disable-next-line react-hooks/exhaustive-deps
      useEffect(  () => {
-       const getNotices = async () => { 
-           await axios.get("https://app.dev-api.qanvass.net/dev/notice")
-               .then(({data})=>{
-                   console.log(data);
-                   setData(data.notices);
-                   setRecords(data.notices);
-                   setLoading(false);
-                   
-               }).catch((err)=>{
-                   console.log(err);
-                   setLoading(false);
-               }) };
+       
         getNotices();
        
      },[showModal]);
@@ -149,8 +185,12 @@ function Notices() {
                loading ? <LoadingComponent/>:
    
                <div className='p-4 bg-white mt-3'>
-                   <div className="grid justify-items-end p-2">
-                       <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by content' onChange={()=>handleFilter(event)} />
+                   <div className="grid  justify-items-end p-2">
+                        
+                       <div className='flex items-center space-x-3'>
+                        <button className="p-2 text-sm bg-blue-500 text-white rounded-md" onClick={()=>{setShowModal(true)}}>Create New</button> 
+                        <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by content' onChange={()=>handleFilter(event)} />
+                       </div>
                    </div>
                    <DataTable columns={columns} data={records} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
             </div>

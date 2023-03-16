@@ -21,7 +21,8 @@
     "react-dom": "18.2.0",
     "react-icons": "^4.8.0",
     "recoil": "^0.7.7",
-    "recoil-persist": "^4.2.0"
+    "recoil-persist": "^4.2.0",
+    "sweetalert2": "^11.7.3"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.13",

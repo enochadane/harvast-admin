@@ -3,6 +3,7 @@ import axios from 'axios';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react'
 import { useRecoilState } from 'recoil';
+import Swal from 'sweetalert2';
 import LoadingComponent from './LoadingComponent';
 
 function CreateNoticeModal() {
@@ -45,7 +46,7 @@ function CreateNoticeModal() {
       }
 
       if(mode === "create"){
-        await axios.post("https://app.dev-api.qanvass.net/dev/notice",{
+        await axios.put("https://app.dev-api.qanvass.net/dev/notice",{
           title: title,
           description: description,
           activeFrom: activeFrom,
@@ -59,7 +60,15 @@ function CreateNoticeModal() {
         .then(({data})=>{
           console.log("creating")
             console.log(data);
-            
+            Swal.fire({
+              position: 'top-end',
+              title: 'Notice has been created successfully',
+              icon: 'success',
+              showConfirmButton: false,
+              timer: 1500
+            })
+            setShowModal(false);
+            setNotice({});
             
         }).catch((err)=>{
             console.log(err);
@@ -82,6 +91,7 @@ function CreateNoticeModal() {
           console.log("updating")
             console.log(data);
             setShowModal(false);
+            setNotice({});
            
             setLoading(false);
         }).catch((err)=>{
