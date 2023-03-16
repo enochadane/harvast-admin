@@ -6,21 +6,19 @@ import { FiLogOut } from 'react-icons/fi';
 import { BiMessageSquareEdit } from 'react-icons/bi';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { loggedInState } from '@/recoil_state';
+import { useRouter } from 'next/router';
 
 
 const Sidebar = ({children}) => {
 
     const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
     const [activePage, setActivePage] = useState('dashboard');
-    
+    const router = useRouter()
+
     // solving hydration issue
     const [hasMounted, setHasMounted] = React.useState(false);
-    let currentRoute = '';
-
-    if (typeof window !== "undefined") {
-        const currentRoute = window.location.pathname;
-      }
-
+    let currentRoute = router.pathname;
+    
     useEffect(()=>{
         setHasMounted(true);
         // get current route
