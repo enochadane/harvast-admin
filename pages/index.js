@@ -33,7 +33,8 @@ export default function Home() {
     }).then(({data})=>{
           
         console.log("logged in successfully");
-        setJwtTokenValue(data.message.accessToken.jwtToken);
+        console.log(data.message.accessToken.jwtToken);
+        setJwtTokenValue(data.message.idToken.jwtToken);
             // setLoggedIn(true);
         setLoggedInValue(true);
         // redirect to /dashboard page

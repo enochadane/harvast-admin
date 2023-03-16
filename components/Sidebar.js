@@ -5,13 +5,14 @@ import { RxSketchLogo, RxDashboard, RxPerson } from 'react-icons/rx';
 import { FiLogOut } from 'react-icons/fi';
 import { BiMessageSquareEdit } from 'react-icons/bi';
 import { useRecoilState, useRecoilValue } from 'recoil';
-import { loggedInState } from '@/recoil_state';
+import { loggedInState, jwtToken } from '@/recoil_state';
 import { useRouter } from 'next/router';
 
 
 const Sidebar = ({children}) => {
 
     const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
+    const [jwtTokenValue, setJwtTokenValue] = useRecoilState(jwtToken);
     const [activePage, setActivePage] = useState('dashboard');
     const router = useRouter()
 
@@ -39,6 +40,7 @@ const Sidebar = ({children}) => {
     function logout(){
         console.log("clicked");
         setLoggedInValue(false);
+        setJwtTokenValue('');
         // redirect to /index page
         window.location.href = '/';
     }

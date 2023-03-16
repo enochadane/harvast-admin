@@ -1,28 +1,35 @@
-import { noticeData, showCreateNoticeModal } from '@/recoil_state';
+import { noticeData, showCreateNoticeModal, jwtToken } from '@/recoil_state';
+import axios from 'axios';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react'
 import { useRecoilState } from 'recoil';
+import LoadingComponent from './LoadingComponent';
 
 function CreateNoticeModal() {
 
     const [showModal, setShowModal] = useRecoilState(showCreateNoticeModal);
+    const [token, setToken] = useRecoilState(jwtToken);
     const [notice, setNotice] = useRecoilState(noticeData);
     const [mode, setMode] = useState("create");
 
+    const [uuid, setUuid] = useState("");
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [activeFrom, setActiveFrom] = useState("");
     const [activeTo, setActiveTo] = useState("");
     const [status, setStatus] = useState("");
     const [createdAt, setCreatedAt] = useState("");
+    const [loading, setLoading] = useState(false);
 
     useEffect(()=>{
         console.log("Notice", notice)
         if(notice.uuid){
             setMode("edit")
+            setUuid(notice.uuid)
             setTitle(notice.title)
             setDescription(notice.description)
-            setActiveFrom(notice.activeFrom)
-            setActiveTo(notice.activeTo)
+            setActiveFrom(moment(notice.activeFrom).format('YYYY-MM-DD'))
+            setActiveTo(moment(notice.activeTo).format('YYYY-MM-DD'))
             setStatus(notice.status)
           
         }
@@ -36,17 +43,53 @@ function CreateNoticeModal() {
       }else if(description.trim() === ''){
         alert("please enter valid description")
       }
-      await axios.post("https://app.dev-api.qanvass.net/dev/notice")
+
+      if(mode === "create"){
+        await axios.post("https://app.dev-api.qanvass.net/dev/notice",{
+          title: title,
+          description: description,
+          activeFrom: activeFrom,
+          activeTo: activeTo,
+          status: status,
+        },{
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        })
         .then(({data})=>{
+          console.log("creating")
             console.log(data);
-            setData(data.notices);
-            setRecords(data.notices);
-            setLoading(false);
+            
             
         }).catch((err)=>{
             console.log(err);
             setLoading(false);
         }) 
+      }else{
+        await axios.put("https://app.dev-api.qanvass.net/dev/notice",{
+          uuid: uuid,
+          title: title,
+          description: description,
+          activeFrom: activeFrom,
+          activeTo: activeTo,
+          status: status,
+        },{
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        })
+        .then(({data})=>{
+          console.log("updating")
+            console.log(data);
+            setShowModal(false);
+           
+            setLoading(false);
+        }).catch((err)=>{
+            console.log(err);
+            setLoading(false);
+        }) 
+      }
+     
     }
 
    
@@ -100,20 +143,34 @@ function CreateNoticeModal() {
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                 </select>
-                {/* <input type="text" placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" /> */}
                </div>
+                <div className='pb-2 flex items-center justify-between space-x-3 '>
+                  <div className="flex flex-col items-center ">
+                     <p className="text-sm text-gray-500">Active From</p>
+                    <input type="date" placeholder='' className="flex-1 border border-gray-200 focus:outline-none rounded-md p-2" value={activeFrom} onChange={ (e)=>setActiveFrom(e.target.value) } />
+                  </div>
+
+                  <div className="flex flex-col items-center">
+                    <p className="text-sm text-gray-500">Active To</p>
+                    <input type="date" placeholder='' className="flex-grow border border-gray-200 focus:outline-none rounded-md p-2" value={activeTo} onChange={ (e)=>setActiveTo(e.target.value) } />
+                  </div>
+                </div>
             </div>
           </div>
         </div>
-        <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
-          <button type="button" className="inline-flex w-full justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto" onClick={()=>actionButton()}>
-            {
-                mode === "create" ? "Create" : "Update"
-            }
-          </button>
-          <button type="button" className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-200 sm:mt-0 sm:w-auto"
-          onClick={()=>setShowModal(false)}>Cancel</button>
-        </div>
+        {
+          loading ? <LoadingComponent /> :
+          <div className="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+            <button type="button" className="inline-flex w-full justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto" onClick={()=>actionButton()}>
+              {
+                  mode === "create" ? "Create" : "Update"
+              }
+            </button>
+            <button type="button" className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-200 sm:mt-0 sm:w-auto"
+            onClick={()=>setShowModal(false)}>Cancel</button>
+          </div>
+
+        }
       </div>
     </div>
   </div>

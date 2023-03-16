@@ -7,9 +7,10 @@ import Header from '../components/Header'
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import moment from 'moment';
-import { showCreateNoticeModal, noticeData } from '../recoil_state'
+import { showCreateNoticeModal, noticeData, jwtToken } from '../recoil_state'
 import CreateNoticeModal from '../components/CreateNoticeModal';
 import { useRecoilState } from 'recoil';
+import LoadingComponent from '../components/LoadingComponent';
 
 function Notices() {
     const [data, setData] = useState([]);
@@ -108,7 +109,7 @@ function Notices() {
                }) };
         getNotices();
        
-     },[]);
+     },[showModal]);
    
    
    
@@ -123,14 +124,7 @@ function Notices() {
        <main className='bg-gray-100 min-h-screen p-2'>
            <Header title={"Notices"}/>
            {
-               loading ? 
-               <div class="flex items-center justify-center space-x-2 mt-4">
-                   <div
-                       className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] text-purple-500 motion-reduce:animate-[spin_1.5s_linear_infinite]"
-                       role="status">
-                       <span class="!absolute !-m-px !h-px !w-px !overflow-hidden !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">Loading...</span>
-                   </div>
-               </div>
+               loading ? <LoadingComponent/>
    
                :
    
