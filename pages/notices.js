@@ -150,7 +150,7 @@ function Notices() {
    };
    
     const getNotices = async () => { 
-    await axios.get("https://app.dev-api.qanvass.net/dev/notice")
+    await axios.get("https://app.dev-api.qanvass.net/dev/notice?type=all")
         .then(({data})=>{
             console.log(data);
             setData(data.notices);

@@ -26,6 +26,11 @@ export default function Home() {
       alert('Please fill in all fields');
       return;
     }
+    if(email.trim() !== '+2547272535399' || email.trim() !== '+1905-626-1634'){
+      setErrorMessage("You are not allowed to access the platform");
+      return;
+    }
+
     setLoading(true);
     await axios.post(loginUrl,{
       email: email,
@@ -91,11 +96,11 @@ export default function Home() {
             </h2>
             <form className="mt-8 space-y-6" action="#">
                 <div>
-                    <label htmlFor="email" className="text-sm font-medium text-gray-900 block mb-2">Your email</label>
-                    <input type="text" name="email" id="email" className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-cyan-600 focus:border-cyan-600 block w-full p-2.5" placeholder="name@company.com" required />
+                    <label htmlFor="email" className="text-sm font-medium text-gray-900 block mb-2">Your Phone Number</label>
+                    <input type="text" name="email" id="email" className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-cyan-600 focus:border-cyan-600 block w-full p-2.5" placeholder="" required />
                 </div>
                 <div>
-                    <label htmlFor="password" className="text-sm font-medium text-gray-900 block mb-2">Your password</label>
+                    <label htmlFor="password" className="text-sm font-medium text-gray-900 block mb-2">Your Password</label>
                     <input type="password" name="password" id="password" placeholder="••••••••" className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-cyan-600 focus:border-cyan-600 block w-full p-2.5" required />
                 </div>
                 <div className="flex items-start">
