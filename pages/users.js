@@ -40,7 +40,7 @@ function Users() {
     },
     {
         name: "Has BugSee",
-        selector: row => row.hasBugSee,
+        selector: row => row.hasBugsee ? "Yes" : "No",
         sortable: true
     },
     {
