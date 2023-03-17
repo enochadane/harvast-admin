@@ -1,11 +1,13 @@
 import React from 'react'
-import { environment } from '../recoil_state'
+import { environment,loggedInState,jwtToken } from '../recoil_state'
 import { useRecoilState } from 'recoil';
 import Swal from 'sweetalert2';
 
 const Header = ({title}) => {
 
   const [env, setEnv] = useRecoilState(environment)
+  const [loggedIn, setLoggedInValue] = useRecoilState(loggedInState)
+  const [token, setJwtTokenValue] = useRecoilState(jwtToken)
 
   const changeEnvironment = () => {
 
@@ -21,9 +23,14 @@ const Header = ({title}) => {
       if (result.isConfirmed) {
         if(env === 'dev'){
           setEnv('prod')
+
         }else{
           setEnv('dev')
         }
+        setLoggedInValue(false);
+        setJwtTokenValue('');
+        // redirect to /index page
+        window.location.href = '/';
       }
     })
 

@@ -1,18 +1,22 @@
 import Head from 'next/head'
 import Image from 'next/image'
-import { loggedInState,jwtToken } from '../recoil_state'
+import { loggedInState,jwtToken, environment } from '../recoil_state'
  import { useRecoilState, useSetRecoilState } from 'recoil';
 import axios from 'axios';
 import { useState } from 'react';
 import LoadingComponent from '@/components/LoadingComponent';
+import { RiEyeFill,RiEyeOffFill} from 'react-icons/ri';
 
 export default function Home() {
   // const  setLoggedIn = us(loggedInState);
-  const loginUrl = "https://app.dev-api.qanvass.net/dev/login";
+  
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
   const [jwtTokenValue, setJwtTokenValue] = useRecoilState(jwtToken);
+  const [environmentValue, setEnvironmentValue] = useRecoilState(environment);
+  const loginUrl = environmentValue === 'dev' ?  "https://app.dev-api.qanvass.net/dev/login" : "https://app.prod-api.qanvass.net/prod/login";
+  const [ showPassword, setShowPassword ] = useState(false);
 
   const  loginUser= async()=>{
     console.log("Login User")
@@ -82,7 +86,8 @@ export default function Home() {
       <div className="mx-auto md:h-screen flex flex-col justify-center items-center px-6 pt-8 pt:mt-0">
     <a href="" className="text-2xl font-semibold flex justify-center items-center mb-8 lg:mb-10">
         {/* <img src="/images/logo.svg" className="h-10 mr-4" alt="Windster Logo"> */}
-        <span className="self-center text-2xl font-bold whitespace-nowrap">Harvast</span> 
+        <span className="self-center text-2xl font-bold whitespace-nowrap">Harvast</span>
+         { environmentValue === 'dev' ? <p className='text-blue'> &nbsp;-INT</p>: ''} 
     </a>
   
     <div className="bg-white shadow rounded-lg md:mt-0 w-full sm:max-w-screen-sm xl:p-0">
@@ -106,15 +111,28 @@ export default function Home() {
                 </div>
                 <div>
                     <label htmlFor="password" className="text-sm font-medium text-gray-900 block mb-2">Your Password</label>
-                    <input type="password" name="password" id="password" placeholder="••••••••" className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-cyan-600 focus:border-cyan-600 block w-full p-2.5" required />
+                    <div className='flex items-center bg-gray-50 border border-gray-300 rounded-lg p-2.5'>
+                      <input type={ showPassword ? 'text' : 'password'} name="password" id="password" placeholder="••••••••" className="flex-1  text-gray-900 sm:text-sm  focus:outline-none block w-full " required />
+                      {
+                        showPassword ? <RiEyeFill  className="text-2xl text-gray-600" onClick={() => setShowPassword(!showPassword)} />
+                        : <RiEyeOffFill  className="text-2xl text-gray-600" onClick={() => setShowPassword(!showPassword)} />
+                      }
+                    </div>
+                    {/* {
+                        showPassword ? <HiOutlineEye className="icon icon-xs text-gray-600" onClick={() => setShowPassword(!showPassword)} /> 
+                        : <HiOutlineEyeSlash className="icon icon-xs text-gray-600" onClick={() => setShowPassword(!showPassword)} />
+                      } */}
                 </div>
                 <div className="flex items-start">
                     <div className="flex items-center h-5">
-                    <input id="remember" aria-describedby="remember" name="remember" type="checkbox" className="bg-gray-50 border-gray-300 focus:ring-3 focus:ring-cyan-200 h-4 w-4 rounded" required />
+                      <input id="remember" aria-describedby="remember" name="remember" type="checkbox" className="bg-gray-50 border-gray-300 focus:ring-3 focus:ring-cyan-200 h-4 w-4 rounded" required />
+                      
                     </div>
+
                     <div className="text-sm ml-3">
-                    <label htmlFor="remember" className="font-medium text-gray-900">Remember me</label>
+                     <label htmlFor="remember" className="font-medium text-gray-900">Remember me</label>
                     </div>
+
                     <a href="#" className="text-sm text-teal-500 hover:underline ml-auto">Lost Password?</a>
                 </div>
 
