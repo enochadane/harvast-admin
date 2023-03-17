@@ -26,7 +26,10 @@ export default function Home() {
       alert('Please fill in all fields');
       return;
     }
-    if(email.trim() !== '+2547272535399' || email.trim() !== '+1905-626-1634'){
+    
+  
+    
+    if(email !== '+254727535399' && email.trim() != '+1905-626-1634'){
       setErrorMessage("You are not allowed to access the platform");
       return;
     }

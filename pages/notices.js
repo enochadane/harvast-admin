@@ -7,7 +7,7 @@ import Header from '../components/Header'
 import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import moment from 'moment';
-import { showCreateNoticeModal, noticeData, jwtToken } from '../recoil_state'
+import { showCreateNoticeModal, noticeData, jwtToken, loggedInState } from '../recoil_state'
 import CreateNoticeModal from '../components/CreateNoticeModal';
 import { useRecoilState } from 'recoil';
 import LoadingComponent from '../components/LoadingComponent';
@@ -20,6 +20,7 @@ function Notices() {
     const [showModal, setShowModal] = useRecoilState(showCreateNoticeModal);
     const [notice, setNotice] = useRecoilState(noticeData);
     const [ token, setToken] = useRecoilState(jwtToken);
+    const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
 
     const handleButtonClick = (e, row) => {
         e.preventDefault();
@@ -164,10 +165,14 @@ function Notices() {
    
      // eslint-disable-next-line react-hooks/exhaustive-deps
      useEffect(  () => {
+        if (!isLoggedIn) {
+            window.location.href = '/'
+          }else{
+            getNotices();
+          }
        
-        getNotices();
        
-     },[showModal]);
+     },[isLoggedIn, showModal]);
    
    
    

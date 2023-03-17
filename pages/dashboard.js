@@ -1,12 +1,28 @@
-import React from 'react'
+/* eslint-disable react-hooks/rules-of-hooks */
+import React, { useEffect, useState } from 'react'
 import Head from 'next/head'
 import Header from '../components/Header'
 import TopCards from '../components/TopCards'
 import BarChart from '../components/BarChart'
 import RecentUsers from '../components/RecentUsers'
+import { useRecoilState } from 'recoil'
+import { loggedInState } from '@/recoil_state'
 
 function dashboard() {
-  return (
+
+  const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
+  const [loading, setLoading]= useState(true);
+
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  useEffect(() => {
+    if (!isLoggedIn) {
+      window.location.href = '/'
+    }
+    setLoading(false)
+  }, [isLoggedIn])
+
+
+  return loading ? <></> :(
        <>
         <Head>
             <title>Harvast | Dashboard</title>

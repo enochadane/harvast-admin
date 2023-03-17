@@ -8,12 +8,14 @@ import axios from 'axios';
 import DataTable from 'react-data-table-component';
 import moment from 'moment';
 import LoadingComponent from '@/components/LoadingComponent';
+import { useRecoilState } from 'recoil';
+import { loggedInState } from '@/recoil_state';
 
 function Users() {
-
-  const [data, setData] = useState([]);
- const [loading, setLoading] = useState(true);
- const [ records, setRecords ] = useState(data);
+    const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
+    const [data, setData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [ records, setRecords ] = useState(data);
 
 
  const columns = [
@@ -73,24 +75,30 @@ function Users() {
     selectAllRowsItemText: 'All Users',
 };
 
+const getUsers = async () => { 
+    await axios.get("https://app.dev-api.qanvass.net/dev/list-agents")
+        .then(({data})=>{
+            console.log(data);
+            setData(data.agents);
+            setRecords(data.agents);
+            setLoading(false);
+            
+        }).catch((err)=>{
+            console.log(err);
+        }) };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(  () => {
-    const getUsers = async () => { 
-        await axios.get("https://app.dev-api.qanvass.net/dev/list-agents")
-            .then(({data})=>{
-                console.log(data);
-                setData(data.agents);
-                setRecords(data.agents);
-                setLoading(false);
-                
-            }).catch((err)=>{
-                console.log(err);
-            }) };
-     getUsers();
+
+  
+
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  useEffect(() => {
+    if (!isLoggedIn) {
+      window.location.href = '/'
+    }else{
+        getUsers();
+    }
     
-  },[]);
-
+  }, [isLoggedIn])
 
 
   return (
