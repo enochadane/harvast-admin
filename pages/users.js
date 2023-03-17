@@ -9,14 +9,16 @@ import DataTable from 'react-data-table-component';
 import moment from 'moment';
 import LoadingComponent from '@/components/LoadingComponent';
 import { useRecoilState } from 'recoil';
-import { loggedInState } from '@/recoil_state';
+import { environment, loggedInState } from '@/recoil_state';
 
 function Users() {
     const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [ records, setRecords ] = useState(data);
+    const [env, setEnv] = useRecoilState(environment);
 
+const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.api.qanvass.net/prod/list-agents";
 
  const columns = [
     {
@@ -76,7 +78,7 @@ function Users() {
 };
 
 const getUsers = async () => { 
-    await axios.get("https://app.dev-api.qanvass.net/dev/list-agents")
+    await axios.get(agentsUrl)
         .then(({data})=>{
             console.log(data);
             setData(data.agents);
@@ -98,7 +100,7 @@ const getUsers = async () => {
         getUsers();
     }
     
-  }, [isLoggedIn])
+  }, [isLoggedIn,environment])
 
 
   return (

@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Image from 'next/image'
 import { loggedInState,jwtToken, environment } from '../recoil_state'
- import { useRecoilState, useSetRecoilState } from 'recoil';
+import { useRecoilState } from 'recoil';
 import axios from 'axios';
 import { useState } from 'react';
 import LoadingComponent from '@/components/LoadingComponent';
@@ -15,8 +15,10 @@ export default function Home() {
   const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
   const [jwtTokenValue, setJwtTokenValue] = useRecoilState(jwtToken);
   const [environmentValue, setEnvironmentValue] = useRecoilState(environment);
-  const loginUrl = environmentValue === 'dev' ?  "https://app.dev-api.qanvass.net/dev/login" : "https://app.prod-api.qanvass.net/prod/login";
+  
   const [ showPassword, setShowPassword ] = useState(false);
+
+  const loginUrl = environmentValue === 'dev' ?  "https://app.dev-api.qanvass.net/dev/login" : "https://app.prod-api.qanvass.net/prod/login";
 
   const  loginUser= async()=>{
     console.log("Login User")
@@ -26,14 +28,12 @@ export default function Home() {
     
 
     // temporary validation
-    if(email === '' || password === ''){
+    if(email.trim() === '' || password.trim() === ''){
       alert('Please fill in all fields');
       return;
     }
     
-    if(email = 'wocketships@gmail.com'){
-      email = '+19056261634'
-    }
+
     
     if(email !== '+254727535399' && email.trim() != '+19056261634'){
       setErrorMessage("You are not allowed to access the platform");
@@ -66,10 +66,6 @@ export default function Home() {
 
           setLoading(false);
       });
-
-   
-
-   
   }
 
   
@@ -118,10 +114,7 @@ export default function Home() {
                         : <RiEyeOffFill  className="text-2xl text-gray-600" onClick={() => setShowPassword(!showPassword)} />
                       }
                     </div>
-                    {/* {
-                        showPassword ? <HiOutlineEye className="icon icon-xs text-gray-600" onClick={() => setShowPassword(!showPassword)} /> 
-                        : <HiOutlineEyeSlash className="icon icon-xs text-gray-600" onClick={() => setShowPassword(!showPassword)} />
-                      } */}
+                  
                 </div>
                 <div className="flex items-start">
                     <div className="flex items-center h-5">

@@ -21,6 +21,9 @@ function Notices() {
     const [notice, setNotice] = useRecoilState(noticeData);
     const [ token, setToken] = useRecoilState(jwtToken);
     const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
+    const [environmentValue, setEnvironmentValue] = useRecoilState(environment);
+  
+    const noticesUrl = environmentValue === 'dev' ?  "https://app.dev-api.qanvass.net/dev/notice" : "https://app.prod-api.qanvass.net/prod/notice";
 
     const handleButtonClick = (e, row) => {
         e.preventDefault();
@@ -45,7 +48,7 @@ function Notices() {
           }).then(async (result) => {
             if (result.isConfirmed) {
                 setLoading(true);
-                await axios.delete("https://app.dev-api.qanvass.net/dev/notice/"+row.uuid,{
+                await axios.delete(noticesUrl+'/'+row.uuid,{
                     headers: {
                       Authorization: 'Bearer ' + token
                     }
@@ -151,17 +154,18 @@ function Notices() {
    };
    
     const getNotices = async () => { 
-    await axios.get("https://app.dev-api.qanvass.net/dev/notice?type=all")
-        .then(({data})=>{
-            console.log(data);
-            setData(data.notices);
-            setRecords(data.notices);
-            setLoading(false);
-            
-        }).catch((err)=>{
-            console.log(err);
-            setLoading(false);
-        }) };
+        await axios.get(noticesUrl+"?type=all")
+            .then(({data})=>{
+                console.log(data);
+                setData(data.notices);
+                setRecords(data.notices);
+                setLoading(false);
+                
+            }).catch((err)=>{
+                console.log(err);
+                setLoading(false);
+            }) 
+    };
    
      // eslint-disable-next-line react-hooks/exhaustive-deps
      useEffect(  () => {

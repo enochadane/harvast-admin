@@ -13,7 +13,7 @@ const Header = ({title}) => {
 
     Swal.fire({
       title: 'Are you sure?',
-      text: "You this will change the environment",
+      text: "You this will change the environment and log you out",
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
