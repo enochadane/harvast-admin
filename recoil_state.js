@@ -25,6 +25,12 @@ const jwtToken = atom({
     effects_UNSTABLE: [persistAtom],
 })
 
+const environment = atom({
+    key:'environment',
+    default: 'dev',
+    effects_UNSTABLE: [persistAtom],
+})
+
 export {
-    loggedInState,showCreateNoticeModal, noticeData,jwtToken
+    loggedInState,showCreateNoticeModal, noticeData,jwtToken, environment
 };
