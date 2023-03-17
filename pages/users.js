@@ -87,7 +87,8 @@ const getUsers = async () => {
             
         }).catch((err)=>{
             console.log(err);
-        }) };
+        }) 
+    };
 
 
   
@@ -100,6 +101,7 @@ const getUsers = async () => {
         getUsers();
     }
     
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn,environment])
 
 
