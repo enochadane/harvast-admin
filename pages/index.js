@@ -17,7 +17,7 @@ export default function Home() {
   const  loginUser= async()=>{
     console.log("Login User")
     setErrorMessage("");
-    const email = document.getElementById('email').value;
+    let email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     
 
@@ -27,9 +27,11 @@ export default function Home() {
       return;
     }
     
-  
+    if(email = 'wocketships@gmail.com'){
+      email = '+19056261634'
+    }
     
-    if(email !== '+254727535399' && email.trim() != '+1905-626-1634'){
+    if(email !== '+254727535399' && email.trim() != '+19056261634'){
       setErrorMessage("You are not allowed to access the platform");
       return;
     }
