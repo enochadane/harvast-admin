@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { loggedInState,jwtToken, environment } from '../recoil_state'
 import { useRecoilState } from 'recoil';
 import axios from 'axios';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LoadingComponent from '@/components/LoadingComponent';
 import { RiEyeFill,RiEyeOffFill} from 'react-icons/ri';
 
@@ -19,6 +19,14 @@ export default function Home() {
   const [ showPassword, setShowPassword ] = useState(false);
 
   const loginUrl = environmentValue === 'dev' ?  "https://app.dev-api.qanvass.net/dev/login" : "https://app.prod-api.qanvass.net/prod/login";
+
+  useEffect(()=>{
+    console.log("here")
+    console.log(loggedInValue)
+    if(loggedInValue){
+      window.location.href = '/dashboard';
+    }
+  },[loggedInValue])
 
   const  loginUser= async()=>{
     console.log("Login User")
@@ -39,6 +47,8 @@ export default function Home() {
       setErrorMessage("You are not allowed to access the platform");
       return;
     }
+
+    
 
     setLoading(true);
     await axios.post(loginUrl,{
@@ -71,6 +81,7 @@ export default function Home() {
   
 
   return (
+    loggedInValue ? <></> :
     <>
       <Head>
         <title>Harvast | Login</title>
@@ -108,7 +119,7 @@ export default function Home() {
                 <div>
                     <label htmlFor="password" className="text-sm font-medium text-gray-900 block mb-2">Your Password</label>
                     <div className='flex items-center bg-gray-50 border border-gray-300 rounded-lg p-2.5'>
-                      <input type={ showPassword ? 'text' : 'password'} name="password" id="password" placeholder="••••••••" className="flex-1  text-gray-900 sm:text-sm  focus:outline-none block w-full " required />
+                      <input type={ showPassword ? 'text' : 'password'} name="password" id="password" placeholder="••••••••" className="flex-1  text-gray-900 sm:text-sm  focus:outline-none block w-full bg-transparent" required />
                       {
                         showPassword ? <RiEyeFill  className="text-2xl text-gray-600" onClick={() => setShowPassword(!showPassword)} />
                         : <RiEyeOffFill  className="text-2xl text-gray-600" onClick={() => setShowPassword(!showPassword)} />
