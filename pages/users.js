@@ -18,7 +18,7 @@ function Users() {
     const [ records, setRecords ] = useState(data);
     const [env, setEnv] = useRecoilState(environment);
 
-const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.api.qanvass.net/prod/list-agents";
+const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
 
  const columns = [
     {

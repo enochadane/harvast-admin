@@ -55,7 +55,7 @@ export default function Home() {
       email: email,
       password: password
     }).then(({data})=>{
-          
+          console.log(data)
    
         setJwtTokenValue(data.message.idToken.jwtToken);
             // setLoggedIn(true);
