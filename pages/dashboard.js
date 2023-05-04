@@ -6,21 +6,51 @@ import TopCards from '../components/TopCards'
 import BarChart from '../components/BarChart'
 import RecentUsers from '../components/RecentUsers'
 import { useRecoilState } from 'recoil'
-import { loggedInState } from '@/recoil_state'
+import { loggedInState,environment,jwtToken} from '@/recoil_state'
+import axios from 'axios'
 
 function dashboard() {
 
   const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
   const [loading, setLoading]= useState(true);
+  const [environmentValue, setEnvironmentValue] = useRecoilState(environment);
+  const [ token, setToken] = useRecoilState(jwtToken);
+  const [stats, setStats] = useState({});
+
+  const dashboardStatsUrl = environmentValue === 'dev' ? "https://app.dev-api.qanvass.net/dev/get-dashboard-stats" : "https://app.prod-api.qanvass.net/prod/get-dashboard-stats";
+
+
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const getDashboardStats = async () => {
+    await axios.get(dashboardStatsUrl,{
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    })
+      .then(({ data }) => {
+        console.log(data);
+        setStats(data.data);
+        setLoading(false);
+
+      }).catch((err) => {
+        console.log(err);
+        setLoading(false);
+      })
+  }
 
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     if (!isLoggedIn) {
       window.location.href = '/'
     }
-    setLoading(false)
-  }, [isLoggedIn])
+    
+    // setLoading(false)
+  }, [ isLoggedIn])
 
+  useEffect(() => {
+    getDashboardStats();
+  }, []);
 
   return loading ? <></> :(
        <>
@@ -32,10 +62,10 @@ function dashboard() {
         </Head>
         <main className='bg-gray-100 min-h-screen'>
             <Header title={"Dashboard"}/>
-            <TopCards/>
+            <TopCards totalUsers={stats.allUsers} usersThisMonth={stats.usersJoinedThisMonth}/>
             <div className="p-4 grid md:grid-cols-3 grid-cols-1 gap-4">
               <BarChart />
-              <RecentUsers />
+              <RecentUsers recentUsers={stats.latestUsers}/>
             </div>
         </main>
        </>
