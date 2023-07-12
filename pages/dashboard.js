@@ -35,6 +35,9 @@ function dashboard() {
 
       }).catch((err) => {
         console.log(err);
+        if(err.response.status === 401){
+          logout();
+        } 
         setLoading(false);
       })
   }
@@ -52,6 +55,14 @@ function dashboard() {
     getDashboardStats();
   }, []);
 
+  function logout(){
+    console.log("clicked");
+    setIsLoggedIn(false);
+    setToken('');
+    // redirect to /index page
+    window.location.href = '/';
+}
+
   return loading ? <></> :(
        <>
         <Head>
@@ -62,9 +73,9 @@ function dashboard() {
         </Head>
         <main className='bg-gray-100 min-h-screen'>
             <Header title={"Dashboard"}/>
-            <TopCards totalUsers={stats.allUsers} usersThisMonth={stats.usersJoinedThisMonth}/>
+            <TopCards totalUsers={stats.allUsers} usersThisMonth={stats.usersJoinedThisMonth} allTeams={stats.allTeams}/>
             <div className="p-4 grid md:grid-cols-3 grid-cols-1 gap-4">
-              <BarChart />
+              <BarChart monthsCount={stats.monthCounts}/>
               <RecentUsers latestUsers={stats.latestUsers}/>
             </div>
         </main>

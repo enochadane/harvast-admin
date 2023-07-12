@@ -46,6 +46,11 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
         sortable: true
     },
     {
+        name: "Has MapClustering",
+        selector: row => row.hasMapClustering ? "Yes" : "No",
+        sortable: true
+    },
+    {
         name: "Status",
         selector: row => row.status,
         sortable: true
