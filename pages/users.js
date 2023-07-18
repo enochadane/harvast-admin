@@ -10,6 +10,7 @@ import moment from 'moment';
 import LoadingComponent from '@/components/LoadingComponent';
 import { useRecoilState } from 'recoil';
 import { environment, loggedInState } from '@/recoil_state';
+import Swal from 'sweetalert2';
 
 
 
