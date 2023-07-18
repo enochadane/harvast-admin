@@ -1,6 +1,6 @@
 import React, { useEffect, useState,useCallback, use } from 'react'
 import { data } from "../data/data";
-import { AiOutlineUser } from 'react-icons/ai';
+import { FiEdit } from 'react-icons/fi';
 import { BsThreeDotsVertical} from 'react-icons/bs';
 import Head from 'next/head';
 import Header from '../components/Header'
@@ -11,12 +11,19 @@ import LoadingComponent from '@/components/LoadingComponent';
 import { useRecoilState } from 'recoil';
 import { environment, loggedInState } from '@/recoil_state';
 
+
+
 function Users() {
     const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [ records, setRecords ] = useState(data);
     const [env, setEnv] = useRecoilState(environment);
+
+    const [row, setRow] = useState({});
+    
+    const [ uuid, setUuid ] = useState(false);
+    const [openModal, setOpenModal] = useState(false);
 
 const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
 
@@ -59,6 +66,11 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
         name: "Date Joined",
         selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
         sortable: true
+    },
+    {
+        cell: row => <div className="flex justify-center" onClick={(e)=> handleButtonClick(e,row)} ><FiEdit className="text-2xl text-purple-500 cursor-pointer" /></div>,
+        button: true,
+        ignoreRowClick: true,
     }
  ]
 
@@ -74,6 +86,13 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     });
     setRecords(filteredData);
  }
+
+ const handleButtonClick = (e, row) => {
+    e.preventDefault();
+    console.log(row);
+    setRow(row);
+    setOpenModal(true);
+};
  
  const paginationComponentOptions = {
     rowsPerPageText: 'Rows Per Page',
@@ -93,7 +112,9 @@ const getUsers = async () => {
         }).catch((err)=>{
             console.log(err);
         }) 
-    };
+ };
+
+ 
 
 
   
@@ -132,9 +153,112 @@ const getUsers = async () => {
         }
         
     </main>
+    <Modal isOpen={openModal} onClose={() => setOpenModal(false)} row={row} getUsers={getUsers} />
+   
+
    </>
   )
 }
+
+const Modal = ({ isOpen, onClose, row, getUsers }) => {
+    const [hasBugSee, setHasBugSee] = useState(row.hasBugsee == true ?  'true' : 'false');
+    const [hasMapClustering, setHasMapClustering] = useState(row.hasMapClustering == true ?  'true'   : 'false' );
+    const [ selectedUid] = useState(row.uuid);
+    const [env, setEnv] = useRecoilState(environment)
+
+    const handleSave = () => {
+      // Save the data here
+      console.log(hasBugSee);
+      console.log(hasMapClustering);
+
+      if(hasBugSee == null || hasMapClustering == null){
+        alert('Please select a value');
+        return;
+     }
+
+     updateUser();
+      
+      onClose();
+    };
+
+    const updateUser = async () => {
+        const url = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/agent" : "https://app.prod-api.qanvass.net/prod/agent";
+        const data = {
+            hasBugsee: hasBugSee == 'true' ? true : false,
+            hasMapClustering: hasMapClustering == 'true' ? true : false,
+            phone: row.phone
+        }
+        await axios.put(url,data)
+            .then(({data})=>{
+                console.log(data);
+                setHasBugSee(false);
+            setHasMapClustering(false);
+
+            getUsers();
+            Swal.fire(
+                'Updated!',
+                'User data successfully updated.',
+                'success'
+              )
+            }).catch((err)=>{
+                console.log(err);
+            })
+        }
+  
+    if (!isOpen) return null;
+  
+    return (
+      <div className="fixed z-10 inset-0 overflow-y-auto">
+        <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+          <div className="fixed inset-0 transition-opacity" aria-hidden="true">
+            <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
+          </div>
+          <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+          <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+              <div className="sm:flex sm:items-start">
+                <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900 pb-5 pt-5"> Edit {row.firstName} {row.lastName}&lsquo;s data</h3>
+                  <div className="mt-2 w-full">
+                    <label className="block text-sm font-medium text-gray-700 pb-3">Has Bug See</label>
+                    <select name="" id="" value={hasBugSee} onChange={e => setHasBugSee(e.target.value)} 
+                    className="mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 ">
+                       
+                        <option value="true">True</option>
+                        <option value="false">False</option>
+                    </select>
+                    <label className="block mt-4 text-sm font-medium text-gray-700 pb-3 pt-5">Has Map Clustering</label>
+                    <select name="" id="" value={hasMapClustering} onChange={e => setHasMapClustering(e.target.value)}
+                        className="block mt-4 text-sm font-medium text-gray-700 w-full">
+                        <option value="true">True</option>
+                        <option value="false">False</option>
+                    </select>
+                   
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+              <button
+                type="button"
+                onClick={handleSave}
+                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
 
 export default Users
 
