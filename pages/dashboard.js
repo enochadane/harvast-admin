@@ -38,6 +38,8 @@ function dashboard() {
         if(err.response.status === 401){
           logout();
           window.location.href = '/';
+          setToken('');
+          setIsLoggedIn(false);
         } 
         setLoading(false);
       })
