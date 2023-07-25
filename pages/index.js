@@ -23,9 +23,9 @@ export default function Home() {
   useEffect(()=>{
     console.log("here")
     console.log(loggedInValue)
-    if(loggedInValue){
-      window.location.href = '/dashboard';
-    }
+    // if(loggedInValue){
+    //   window.location.href = '/dashboard';
+    // }
   },[loggedInValue])
 
   const  loginUser= async()=>{
