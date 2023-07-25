@@ -37,6 +37,7 @@ function dashboard() {
         console.log(err);
         if(err.response.status === 401){
           logout();
+          window.location.href = '/';
         } 
         setLoading(false);
       })
