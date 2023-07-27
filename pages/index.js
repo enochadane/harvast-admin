@@ -23,7 +23,7 @@ export default function Home() {
   useEffect(()=>{
     console.log("here logged in value")
     console.log(loggedInValue)
-    console.log(jwtTokenValue)
+    // console.log(jwtTokenValue)
     // if(loggedInValue){
     //   window.location.href = '/dashboard';
     // }
