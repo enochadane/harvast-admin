@@ -21,8 +21,9 @@ export default function Home() {
   const loginUrl = environmentValue === 'dev' ?  "https://app.dev-api.qanvass.net/dev/login" : "https://app.prod-api.qanvass.net/prod/login";
 
   useEffect(()=>{
-    console.log("here")
+    console.log("here logged in value")
     console.log(loggedInValue)
+    console.log(jwtTokenValue)
     // if(loggedInValue){
     //   window.location.href = '/dashboard';
     // }

@@ -35,12 +35,13 @@ function dashboard() {
         setLoading(false);
 
       }).catch((err) => {
-        console.log(err);
-        if(err.response.status === 401){
+        console.log("error in getting stats")
+        console.log(err.response.status);
+        if(err.response.status == 401){
           logout();
-          window.location.href = '/';
-          setToken('');
-          setIsLoggedIn(false);
+          // window.location.href = '/';
+          // setToken('');
+          // setIsLoggedIn(false);
         } 
         setLoading(false);
       })
@@ -49,7 +50,7 @@ function dashboard() {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     if (!isLoggedIn) {
-      window.location.href = '/'
+      // window.location.href = '/'
     }
     
     // setLoading(false)
