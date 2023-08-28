@@ -78,8 +78,9 @@ function dashboard() {
         </Head>
         <main className='bg-gray-100 min-h-screen'>
             <Header title={"Dashboard"}/>
-            <TopCards totalUsers={stats.allUsers} usersThisMonth={stats.usersJoinedThisMonth} allTeams={stats.allTeams}/>
-            <div className="p-4 grid md:grid-cols-3 grid-cols-1 gap-4">
+            <TopCards totalUsers={stats.allUsers} usersThisMonth={stats.usersJoinedThisMonth} allTeams={stats.allTeams} 
+                doorsKnocked={stats.doorsKnocked} leads={stats.leads} />
+            <div className="p-4 grid md:grid-cols-3 grid-cols-1 gap-4 overflow-scroll">
               <BarChart monthsCount={stats.monthCounts}/>
               <RecentUsers latestUsers={stats.latestUsers}/>
             </div>

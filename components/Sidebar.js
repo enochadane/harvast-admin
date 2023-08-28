@@ -47,7 +47,7 @@ const Sidebar = ({children}) => {
 
   return (
     <div className=' flex'>
-        <div className={ loggedInValue ? `w-20 sm:w-40 border-r-[1px]  h-screen p-4 bg-white  flex flex-col justify-between `: ``   }>
+        <div className={ loggedInValue ? `fixed left-0 top-0 z-10 w-20 sm:w-40 border-r-[1px]  h-screen p-4 bg-white  flex flex-col justify-between `: ``   }>
         
             <div className={loggedInValue ? ` flex flex-col  `: `hidden`}>
                 <Link href='/dashboard'>
@@ -90,7 +90,7 @@ const Sidebar = ({children}) => {
             </div>
         </div>
 
-        <main className={loggedInValue ? ` w-full` : `w-full` }>{children}</main>
+        <main className={loggedInValue ? ` w-full pl-40` : `w-full` }>{children}</main>
     </div>
   )
 }

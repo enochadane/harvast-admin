@@ -26,9 +26,20 @@ function Users() {
     const [ uuid, setUuid ] = useState(false);
     const [openModal, setOpenModal] = useState(false);
 
+    const IncrementableColumn = ({ index }) => {
+      return <div>{index + 1}</div>;
+    };
+
 const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
 
  const columns = [
+  // add index+1 column
+    {
+      name: '#',
+      cell: (row, index) => <>{index+1}</>,
+      width: '60px',
+      
+    },
     {
         name: "Name",
         selector: row=> row.firstName + " " + row.lastName,
@@ -37,11 +48,13 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     {
         name: "Email",
         selector: row => row.email,
-        sortable: true
+        sortable: true,
+        width: '210px'
     },
     {
         name: "Phone Number",
-        selector: row => row.phone
+        selector: row => row.phone,
+        width: '200px'
     },
     {
         name: "App Version",
@@ -51,22 +64,44 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     {
         name: "Has BugSee",
         selector: row => row.hasBugsee ? "Yes" : "No",
-        sortable: true
+        sortable: true,
+        width: '130px'
     },
     {
         name: "Has MapClustering",
         selector: row => row.hasMapClustering ? "Yes" : "No",
-        sortable: true
+        sortable: true,
+        width: '160px'
     },
     {
-        name: "Status",
-        selector: row => row.status,
-        sortable: true
+        name: "Doors Knocked",
+        selector: row => row.doors_knocked,
+        sortable: true,
+        width: '140px'
     },
+    {
+        name: "Leads",
+        selector: row => row.leads,
+        sortable: true,
+        width: '100px'
+    },
+    {
+      name: "Lead Efficiency",
+      selector: row => row.lead_efficiency,
+      sortable: true,
+      width: '150px'
+    },
+    
+    // {
+    //     name: "Status",
+    //     selector: row => row.status,
+    //     sortable: true
+    // },
     {
         name: "Date Joined",
         selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
-        sortable: true
+        sortable: true,
+        width: '220px'
     },
     {
         cell: row => <div className="flex justify-center" onClick={(e)=> handleButtonClick(e,row)} ><FiEdit className="text-2xl text-purple-500 cursor-pointer" /></div>,
