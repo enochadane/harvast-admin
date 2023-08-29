@@ -3,7 +3,8 @@ import React from 'react'
 const TopCards = ({totalUsers,usersThisMonth, allTeams, doorsKnocked, leads}) => {
 
   const formatNumber = (number)=>{
-    return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    if(number !== undefined)
+      return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
   return (
     <div className="grid lg:grid-cols-5 gap-4 p-4">

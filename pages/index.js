@@ -24,9 +24,9 @@ export default function Home() {
     console.log("here logged in value")
     console.log(loggedInValue)
     // console.log(jwtTokenValue)
-    // if(loggedInValue){
-    //   window.location.href = '/dashboard';
-    // }
+    if(loggedInValue){
+      window.location.href = '/dashboard';
+    }
   },[loggedInValue])
 
   const  loginUser= async()=>{
