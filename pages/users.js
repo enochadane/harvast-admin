@@ -92,11 +92,12 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
       width: '150px'
     },
     
-    // {
-    //     name: "Status",
-    //     selector: row => row.status,
-    //     sortable: true
-    // },
+    {
+        name: "Last Activity Date",
+        selector: row => row.lastActivityDate,
+        sortable: true,
+        width: '200px'
+    },
     {
         name: "Date Joined",
         selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
