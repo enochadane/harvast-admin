@@ -12,6 +12,14 @@ import { useRecoilState } from 'recoil';
 import { environment, loggedInState } from '@/recoil_state';
 import Swal from 'sweetalert2';
 
+ // A debounce function that delays the execution of a function
+ const debounce = (func, delay) => {
+  let timeoutId;
+  return function (...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => func.apply(this, args), delay);
+  };
+};
 
 
 function Users() {
@@ -125,18 +133,47 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     }
  ]
 
- function handleFilter(event){
-    const value = event.target.value;
-    // filter out all the records that do not match the search value
+ // The debounced version of handleFilter
+ const debouncedHandleFilter = debounce(handleFilter, 300); // Adjust the delay as needed (e.g., 300 milliseconds)
 
-    const filteredData = data.filter(item => {
-        if(item.firstName !==null){
-            return item.firstName.toLowerCase().includes(value.toLowerCase());
-        }
+ const handleChange = (event) => {
+  const value = event.target.value;
+  // Trigger the debounced handleFilter function
+  if(value.length ==0){
+    getUsers(1, 20);
+    return;
+  }
+  if(value.length < 3){
+    return;
+  }
+  debouncedHandleFilter(value);
+};
+
+ async function handleFilter(value){
+    // const value = event.target.value;
+    // filter out all the records that do not match the search value
+    await axios.get(agentsUrl+`?page=1&pageSize=20&search=${value}`)
+      .then(({data})=>{
+          console.log(data);
+          setData(data.agents);
+          setRecords(data.agents);
+          setLoading(false);
+          setTotalPages(data.totalPages)
+          setTotalRows(data.totalAgents);
+      }).catch((err)=>{
+          console.log(err);
+      }) 
+    // const filteredData = data.filter(item => {
+    //     if(item.firstName !==null){
+    //         return item.firstName.toLowerCase().includes(value.toLowerCase());
+    //     }
         
-    });
-    setRecords(filteredData);
+    // });
+    // setRecords(filteredData);
  }
+
+
+
 
  const handleButtonClick = (e, row) => {
     e.preventDefault();
@@ -178,7 +215,9 @@ const getUsers = async (page, size = perPage) => {
     }else{
         getUsers(1, 20);
     }
-    
+    return () => {
+      clearTimeout(debouncedHandleFilter);
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn,environment])
 
@@ -199,7 +238,7 @@ const getUsers = async (page, size = perPage) => {
 
             <div className='p-4 bg-white mt-4'>
                 <div className="grid justify-items-end p-2">
-                    <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by name' onChange={()=>handleFilter(event)} />
+                    <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md w-52" placeholder='Search (min characters 3)' onChange={()=>handleChange(event)} />
                 </div>
                 <DataTable columns={columns} data={records} pagination
                 //  paginationComponentOptions={paginationComponentOptions} 
