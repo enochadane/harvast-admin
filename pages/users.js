@@ -25,12 +25,26 @@ function Users() {
     
     const [ uuid, setUuid ] = useState(false);
     const [openModal, setOpenModal] = useState(false);
+    const [perPage, setPerPage] = useState(20);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(0);
+    const [ totalRows, setTotalRows ] = useState(0);
 
     const IncrementableColumn = ({ index }) => {
       return <div>{index + 1}</div>;
     };
 
 const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
+
+  const handlePageChange = page => {
+    getUsers(page);
+    setCurrentPage(page);
+  };
+
+  const handlePerRowsChange = async (newPerPage, page) => {
+    getUsers(page, newPerPage);
+    setPerPage(newPerPage);
+  };
 
  const columns = [
   // add index+1 column
@@ -138,14 +152,15 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     selectAllRowsItemText: 'All Users',
 };
 
-const getUsers = async () => { 
-    await axios.get(agentsUrl)
+const getUsers = async (page, size = perPage) => { 
+    await axios.get(agentsUrl+`?page=${page}&pageSize=${size}`)
         .then(({data})=>{
             console.log(data);
             setData(data.agents);
             setRecords(data.agents);
             setLoading(false);
-            
+            setTotalPages(data.totalPages)
+            setTotalRows(data.totalAgents);
         }).catch((err)=>{
             console.log(err);
         }) 
@@ -161,12 +176,13 @@ const getUsers = async () => {
     if (!isLoggedIn) {
       window.location.href = '/'
     }else{
-        getUsers();
+        getUsers(1, 20);
     }
     
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn,environment])
 
+  
 
   return (
     <>
@@ -185,7 +201,14 @@ const getUsers = async () => {
                 <div className="grid justify-items-end p-2">
                     <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by name' onChange={()=>handleFilter(event)} />
                 </div>
-                <DataTable columns={columns} data={records} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
+                <DataTable columns={columns} data={records} pagination
+                //  paginationComponentOptions={paginationComponentOptions} 
+                paginationServer paginationTotalRows={totalRows} 
+                paginationPerPage={perPage} 
+                paginationRowsPerPageOptions={[20,50,100,200]}
+                onChangeRowsPerPage={handlePerRowsChange}
+                onChangePage={handlePageChange}
+                 fixedHeader/>
         </div>
         }
         
@@ -231,7 +254,7 @@ const Modal = ({ isOpen, onClose, row, getUsers }) => {
                 setHasBugSee(false);
             setHasMapClustering(false);
 
-            getUsers();
+            getUsers(1, 20);
             Swal.fire(
                 'Updated!',
                 'User data successfully updated.',
