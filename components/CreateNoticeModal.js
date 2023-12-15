@@ -41,9 +41,19 @@ function CreateNoticeModal() {
       // validate if title and description are set
       if(title.trim() === ''){
         alert("Please enter valid title");
+        return;
       }else if(description.trim() === ''){
         alert("please enter valid description")
+        return;
       }
+      if(activeFrom === ''){
+        alert("Please enter valid active from date")
+        return;
+      }else if(activeTo === ''){
+        alert("please enter valid active to date")
+        return;
+      }
+      let stat = status.trim() === "" ? "active" : status;
 
       if(mode === "create"){
         await axios.put("https://app.dev-api.qanvass.net/dev/notice",{
@@ -51,7 +61,7 @@ function CreateNoticeModal() {
           description: description,
           activeFrom: activeFrom,
           activeTo: activeTo,
-          status: status,
+          status: stat,
         },{
           headers: {
             Authorization: 'Bearer ' + token
@@ -72,6 +82,13 @@ function CreateNoticeModal() {
             
         }).catch((err)=>{
             console.log(err);
+            Swal.fire({
+              position: 'top-end',
+              title: 'An error occurred while creating notice ',
+              icon: 'error',
+              showConfirmButton: false,
+              timer: 1500
+            })
             setLoading(false);
         }) 
       }else{
@@ -81,7 +98,7 @@ function CreateNoticeModal() {
           description: description,
           activeFrom: activeFrom,
           activeTo: activeTo,
-          status: status,
+          status: stat,
         },{
           headers: {
             Authorization: 'Bearer ' + token
@@ -96,6 +113,13 @@ function CreateNoticeModal() {
             setLoading(false);
         }).catch((err)=>{
             console.log(err);
+            Swal.fire({
+              position: 'top-end',
+              title: 'An error occurred while creating notice ',
+              icon: 'error',
+              showConfirmButton: false,
+              timer: 1500
+            })
             setLoading(false);
         }) 
       }
