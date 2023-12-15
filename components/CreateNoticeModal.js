@@ -21,6 +21,9 @@ function CreateNoticeModal() {
     const [status, setStatus] = useState("");
     const [createdAt, setCreatedAt] = useState("");
     const [loading, setLoading] = useState(false);
+    const [environmentValue, setEnvironmentValue] = useRecoilState(environment);
+
+    const noticeUrl = environmentValue === 'dev' ? "https://app.dev-api.qanvass.net/dev/notice" : "https://app.prod-api.qanvass.net/prod/notice";
 
     useEffect(()=>{
         console.log("Notice", notice)
@@ -56,7 +59,7 @@ function CreateNoticeModal() {
       let stat = status.trim() === "" ? "active" : status;
 
       if(mode === "create"){
-        await axios.put("https://app.dev-api.qanvass.net/dev/notice",{
+        await axios.put(noticeUrl,{
           title: title,
           description: description,
           activeFrom: activeFrom,
@@ -92,7 +95,7 @@ function CreateNoticeModal() {
             setLoading(false);
         }) 
       }else{
-        await axios.put("https://app.dev-api.qanvass.net/dev/notice",{
+        await axios.put(noticeUrl,{
           uuid: uuid,
           title: title,
           description: description,
