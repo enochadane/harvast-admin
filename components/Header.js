@@ -45,7 +45,7 @@ const Header = ({title}) => {
         </div>
 
         <div className='flex space-x-2 text-sm items-center'>
-          <p>Environment: </p>
+          <p className=''>Env: </p>
           <p className={` ${env === 'dev' ? 'bg-blue-300' : 'bg-red-500' } p-1 text-white rounded-md cursor-pointer`} onClick={()=>changeEnvironment()}>{env}</p>
         </div>
 

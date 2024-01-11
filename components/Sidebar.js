@@ -90,7 +90,7 @@ const Sidebar = ({children}) => {
             </div>
         </div>
 
-        <main className={loggedInValue ? ` w-full pl-40` : `w-full` }>{children}</main>
+        <main className={loggedInValue ? ` w-full pl-20 sm:pl-40` : `w-full` }>{children}</main>
     </div>
   )
 }
