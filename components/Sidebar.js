@@ -7,7 +7,7 @@ import { BiMessageSquareEdit } from 'react-icons/bi';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { loggedInState, jwtToken } from '@/recoil_state';
 import { useRouter } from 'next/router';
-
+import { RiTeamLine } from "react-icons/ri";
 
 const Sidebar = ({children}) => {
 
@@ -70,6 +70,12 @@ const Sidebar = ({children}) => {
                     <div className={`flex items-center space-x-2  hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ${activePage==='users' ? `bg-purple-800 text-white` : `bg-gray-100` }` }>
                         <RxPerson size={20} />
                         <p className='hidden sm:inline-flex'>Users</p>
+                    </div>
+                </Link>
+                <Link href='/teams'>
+                    <div className={`flex items-center space-x-2  hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ${activePage==='teams' ? `bg-purple-800 text-white` : `bg-gray-100` }` }>
+                        <RiTeamLine size={20} />
+                        <p className='hidden sm:inline-flex'>Teams</p>
                     </div>
                 </Link>
 

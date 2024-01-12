@@ -6,7 +6,7 @@ import TopCards from '../components/TopCards'
 import BarChart from '../components/BarChart'
 import RecentUsers from '../components/RecentUsers'
 import { useRecoilState } from 'recoil'
-import { loggedInState,environment,jwtToken} from '@/recoil_state'
+import { loggedInState,environment,jwtToken, teamsData} from '@/recoil_state'
 import axios from 'axios'
 import LoadingComponent from '@/components/LoadingComponent'
 
@@ -17,6 +17,7 @@ function dashboard() {
   const [environmentValue, setEnvironmentValue] = useRecoilState(environment);
   const [ token, setToken] = useRecoilState(jwtToken);
   const [stats, setStats] = useState({});
+  const [ teams, setTeams] = useRecoilState(teamsData)
 
   const dashboardStatsUrl = environmentValue === 'dev' ? "https://app.dev-api.qanvass.net/dev/get-dashboard-stats" : "https://app.prod-api.qanvass.net/prod/get-dashboard-stats";
 
@@ -30,9 +31,9 @@ function dashboard() {
       }
     })
       .then(({ data }) => {
-        console.log(data);
         setStats(data.data);
         setLoading(false);
+        setTeams(data.data.teamsData)
 
       }).catch((err) => {
         console.log("error in getting stats")

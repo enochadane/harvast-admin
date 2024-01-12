@@ -31,6 +31,12 @@ const environment = atom({
     effects_UNSTABLE: [persistAtom],
 })
 
+const teamsData = atom({
+    key: 'teams-data',
+    default: [],
+    effects_UNSTABLE: [persistAtom]
+})
+
 export {
-    loggedInState,showCreateNoticeModal, noticeData,jwtToken, environment
+    loggedInState,showCreateNoticeModal, noticeData,jwtToken, environment,teamsData
 };
