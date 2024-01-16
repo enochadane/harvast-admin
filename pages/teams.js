@@ -103,8 +103,9 @@ function Notices() {
                 loading ? <LoadingComponent/>:
     
                 <div className='p-4 bg-white mt-3'>
+                    <p>Teams</p>
                     <div className="grid  justify-items-end p-2">
-                            
+                        
                         <div className='flex items-center space-x-3'>
                             <button className="p-2 text-sm bg-blue-500 text-white rounded-md" onClick={()=>{setShowModal(true)}}>Create New</button> 
                             <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by content' onChange={()=>handleFilter(event)} />

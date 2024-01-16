@@ -47,7 +47,7 @@ const BarChart =({monthsCount})=> {
                 },
                 title:{
                     display:true,
-                    text:'Users By Month Year (2023)',
+                    text: `Users By Month Year (${new Date().getFullYear()})`,
                 }
             },
 
