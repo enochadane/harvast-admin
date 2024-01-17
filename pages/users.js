@@ -65,12 +65,12 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     {
         name: "Name",
         selector: row=> row.firstName + " " + row.lastName,
-        sortable: true
+        sortable: false
     },
     {
         name: "Email",
         selector: row => row.email,
-        sortable: true,
+        sortable: false,
         width: '210px'
     },
     {
@@ -81,49 +81,49 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     {
         name: "App Version",
         selector: row => row.appVersion,
-        sortable: true
+        sortable: false
     },
     {
         name: "Has BugSee",
         selector: row => row.hasBugsee ? "Yes" : "No",
-        sortable: true,
+        sortable: false,
         width: '130px'
     },
     {
         name: "Has MapClustering",
         selector: row => row.hasMapClustering ? "Yes" : "No",
-        sortable: true,
+        sortable: false,
         width: '160px'
     },
     {
         name: "Doors Knocked",
         selector: row => row.doors_knocked,
-        sortable: true,
+        sortable: false,
         width: '140px'
     },
     {
         name: "Leads",
         selector: row => row.leads,
-        sortable: true,
+        sortable: false,
         width: '100px'
     },
     {
       name: "Lead Efficiency",
       selector: row => row.lead_efficiency,
-      sortable: true,
+      sortable: false,
       width: '150px'
     },
     
     {
         name: "Last Activity Date",
         selector: row => row.lastActivityDate,
-        sortable: true,
+        sortable: false,
         width: '200px'
     },
     {
         name: "Date Joined",
         selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
-        sortable: true,
+        sortable: false,
         width: '220px'
     },
     {
