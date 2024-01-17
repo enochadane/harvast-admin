@@ -53,6 +53,7 @@ const BarChart =({monthsCount})=> {
             ]
 
         });
+        const to = getPrevious12Months().pop();
         // chart options
         setChartOptions({
             responsive: true,
@@ -63,7 +64,7 @@ const BarChart =({monthsCount})=> {
                 },
                 title:{
                     display:true,
-                    text: `Users By Month From ${getPrevious12Months()[0]} to ${getPrevious12Months()[getPrevious12Months().length-1]}`,
+                    text: `Users By Month From ${getPrevious12Months()[0]} to ${to}`,
                 }
             },
 
