@@ -30,7 +30,10 @@ const Sidebar = ({children}) => {
             setActivePage('users');
         }else if(currentRoute === '/notices'){
             setActivePage('notices');
+        }else if(currentRoute === '/teams'){
+            setActivePage('teams');
         }
+        
     },[currentRoute]);
 
     if(!hasMounted){
