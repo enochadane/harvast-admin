@@ -1,4 +1,4 @@
-import React,{ useState, useEffect } from 'react'
+import React,{ useState, useEffect, use } from 'react'
 
 import {
     Chart as ChartJS,
@@ -21,13 +21,29 @@ const BarChart =({monthsCount})=> {
     })
 
     const [chartOptions, setChartOptions] = useState({});
+    
+
+    const getPrevious12Months = ()=>{
+        
+        const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const newMonthLabels = [];
+        const date = new Date();
+        for(let i=0; i< 12; i++){
+            newMonthLabels.push(monthNames[date.getMonth()] + ' ' + date.getFullYear());
+            date.setMonth(date.getMonth() - 1);
+        }
+        return newMonthLabels.reverse();
+        
+    }
+
+  
 
     useEffect(()=>{
         setChartData({
-            labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July','Aug','Sep','Oct','Nov','Dec'],
+            labels: getPrevious12Months(), //['January', 'February', 'March', 'April', 'May', 'June', 'July','Aug','Sep','Oct','Nov','Dec']
             datasets: [
                 {
-                    label: 'Users By Month '.concat(new Date().getFullYear()),
+                    label: 'Users By Month ',
                     data: monthsCount,
                     backgroundColor: 'rgb(53,162,235,0.4)',
                     borderColor: 'rgb(53,162,235)',
@@ -47,7 +63,7 @@ const BarChart =({monthsCount})=> {
                 },
                 title:{
                     display:true,
-                    text: `Users By Month Year (${new Date().getFullYear()})`,
+                    text: `Users By Month From ${getPrevious12Months()[0]} to ${getPrevious12Months()[getPrevious12Months().length-1]}`,
                 }
             },
 
