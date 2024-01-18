@@ -37,12 +37,10 @@ function Users() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
     const [ totalRows, setTotalRows ] = useState(0);
+    const [ sortOrder, setSortOrder ] = useState('desc');
 
-    const IncrementableColumn = ({ index }) => {
-      return <div>{index + 1}</div>;
-    };
 
-const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
+  const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
 
   const handlePageChange = page => {
     getUsers(page);
@@ -54,77 +52,93 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     setPerPage(newPerPage);
   };
 
- const columns = [
-  // add index+1 column
+  const columns = [
     {
       name: '#',
       cell: (row, index) => <>{index+1}</>,
       width: '60px',
-      
+      sortable: false
     },
     {
-        name: "Name",
-        selector: row=> row.firstName + " " + row.lastName,
-        sortable: false
+      name: "First Name",
+      selector: row=> row.firstName ,
+      sortable: false,
+      customValue: "firstName"
+  },
+    {
+        name: "Last Name",
+        selector: row=> row.lastName,
+        sortable: false,
+        customValue: "lastName"
     },
     {
         name: "Email",
         selector: row => row.email,
         sortable: false,
-        width: '210px'
+        width: '210px',
+        customValue: "email"
     },
     {
         name: "Phone Number",
         selector: row => row.phone,
-        width: '200px'
+        width: '200px',
+        customValue:"phone"
     },
     {
         name: "App Version",
         selector: row => row.appVersion,
-        sortable: false
+        sortable: false,
+        customValue: "appVersion"
     },
     {
         name: "Has BugSee",
         selector: row => row.hasBugsee ? "Yes" : "No",
         sortable: false,
-        width: '130px'
+        width: '130px',
+        customValue: "hasBugsee"
     },
     {
         name: "Has MapClustering",
         selector: row => row.hasMapClustering ? "Yes" : "No",
         sortable: false,
-        width: '160px'
+        width: '160px',
+        customValue: "hasMapClustering"
     },
     {
         name: "Doors Knocked",
         selector: row => row.doors_knocked,
         sortable: false,
-        width: '140px'
+        width: '140px',
+        customValue: "doors_knocked"
     },
     {
         name: "Leads",
         selector: row => row.leads,
         sortable: false,
-        width: '100px'
+        width: '100px',
+        customValue: "leads"
     },
     {
       name: "Lead Efficiency",
       selector: row => row.lead_efficiency,
       sortable: false,
-      width: '150px'
+      width: '150px',
+      customValue: "lead_efficiency"
     },
     
     {
         name: "Last Activity Date",
         selector: row => row.lastActivityDate,
         sortable: false,
-        width: '200px'
+        width: '200px',
+        customValue: "lastActivityDate"
     },
     {
         name: "Date Joined",
         selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
         sortable: false,
-        width: '220px'
+        width: '220px',
+        customValue: "createdAt"
     },
     {
         cell: row => <div className="flex justify-center" onClick={(e)=> handleButtonClick(e,row)} ><FiEdit className="text-2xl text-purple-500 cursor-pointer" /></div>,
@@ -181,6 +195,28 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     setRow(row);
     setOpenModal(true);
 };
+
+
+
+const handleSort = async (column) => {
+  
+  const { customValue } = column;
+  const newSortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+  setSortOrder(newSortOrder);
+
+  console.log(newSortOrder);
+  console.log(customValue);
+
+  await getUsers(currentPage, perPage, customValue, newSortOrder)
+
+  // Make a request to the backend with sorting parameters
+  // const sortedData = await fetchUsers(selector, newSortOrder);
+
+  // Update your state or data source with the sorted data
+  // setTableData(sortedData);
+  // setSortOrder(newSortOrder);
+};
+const debouncedHandleSort = debounce(handleSort, 300);
  
  const paginationComponentOptions = {
     rowsPerPageText: 'Rows Per Page',
@@ -189,8 +225,8 @@ const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agen
     selectAllRowsItemText: 'All Users',
 };
 
-const getUsers = async (page, size = perPage) => { 
-    await axios.get(agentsUrl+`?page=${page}&pageSize=${size}`)
+const getUsers = async (page, size = perPage, sortField='createdAt', sortOrder='DESC') => { 
+    await axios.get(agentsUrl+`?page=${page}&pageSize=${size}&sortField=${sortField}&sortOrder=${sortOrder}`)
         .then(({data})=>{
             console.log(data);
             setData(data.agents);
@@ -201,19 +237,14 @@ const getUsers = async (page, size = perPage) => {
         }).catch((err)=>{
             console.log(err);
         }) 
- };
-
- 
-
-
-  
+};
 
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     if (!isLoggedIn) {
       window.location.href = '/'
     }else{
-        getUsers(1, 20);
+        getUsers(1, 20, 'firstName', 'asc');
     }
     return () => {
       clearTimeout(debouncedHandleFilter);
@@ -227,7 +258,7 @@ const getUsers = async (page, size = perPage) => {
     <>
     <Head>
         <title>Harvast | Users</title>
-        <meta name="description" content="Generated by create next app" />
+        <meta name="description" content="Users List" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
     </Head>
@@ -240,7 +271,13 @@ const getUsers = async (page, size = perPage) => {
                 <div className="grid justify-items-end p-2">
                     <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md w-52" placeholder='Search (min characters 3)' onChange={()=>handleChange(event)} />
                 </div>
-                <DataTable columns={columns} data={records} pagination
+                <DataTable 
+                  columns={columns.map((column) => ({
+                    ...column,
+                    sortable: true,
+                    sortFunction: () => debouncedHandleSort(column),
+                  }))}
+                 data={records} pagination
                 //  paginationComponentOptions={paginationComponentOptions} 
                 paginationServer paginationTotalRows={totalRows} 
                 paginationPerPage={perPage} 
