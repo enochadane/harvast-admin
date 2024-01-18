@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useCallback, use } from 'react'
+import React, { useEffect, useState, } from 'react'
 import { data } from "../data/data";
 import { FiEdit } from 'react-icons/fi';
 import { BsThreeDotsVertical} from 'react-icons/bs';
@@ -37,7 +37,7 @@ function Users() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
     const [ totalRows, setTotalRows ] = useState(0);
-    const [ sortOrder, setSortOrder ] = useState('desc');
+    const [ sortOrder, setSortOrder ] = useState('DESC');
 
 
   const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
@@ -198,32 +198,44 @@ function Users() {
 
 
 
-const handleSort = async (column) => {
-  
-  const { customValue } = column;
-  const newSortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
-  setSortOrder(newSortOrder);
+// const debouncedHandleSort = async (column)=>{
+//   const { customValue } = column;
+//   const newSortOrder = sortOrder === 'asc' ? 'DESC' : 'ASC';
+//   setSortOrder(newSortOrder);
 
-  console.log(newSortOrder);
-  console.log(customValue);
+//   console.log(newSortOrder);
+//   console.log(customValue);
 
-  await getUsers(currentPage, perPage, customValue, newSortOrder)
+//   // await getUsers(currentPage, perPage, customValue, newSortOrder)
 
-  // Make a request to the backend with sorting parameters
-  // const sortedData = await fetchUsers(selector, newSortOrder);
+// }
+let debouncedHandleSort;
 
-  // Update your state or data source with the sorted data
-  // setTableData(sortedData);
-  // setSortOrder(newSortOrder);
-};
-const debouncedHandleSort = debounce(handleSort, 300);
- 
- const paginationComponentOptions = {
-    rowsPerPageText: 'Rows Per Page',
-    rangeSeparatorText: 'of',
-    selectAllRowsItem: true,
-    selectAllRowsItemText: 'All Users',
-};
+  const handleSort = (column) => {
+    // if (debouncedHandleSort) {
+    //   console.log('canceled')
+    //   // Cancel the previous debounced call
+    //   clearTimeout(debouncedHandleSort);
+    //   return null;
+    // }
+
+    // Reassign the debounced function to cancel the previous call
+    debouncedHandleSort = debounce(async () => {
+      const { customValue } = column;
+      const newSortOrder = sortOrder === 'ASC' ? 'DESC' : 'ASC';
+      setSortOrder(newSortOrder);
+      
+      console.log(sortOrder);
+
+      console.log(newSortOrder);
+      console.log(customValue);
+
+      await getUsers(currentPage, perPage, customValue, newSortOrder);
+    }, 300);
+
+    // Trigger the debounced function
+    debouncedHandleSort();
+  };
 
 const getUsers = async (page, size = perPage, sortField='createdAt', sortOrder='DESC') => { 
     await axios.get(agentsUrl+`?page=${page}&pageSize=${size}&sortField=${sortField}&sortOrder=${sortOrder}`)
@@ -244,10 +256,11 @@ const getUsers = async (page, size = perPage, sortField='createdAt', sortOrder='
     if (!isLoggedIn) {
       window.location.href = '/'
     }else{
-        getUsers(1, 20, 'firstName', 'asc');
+        getUsers(1, 20, 'createdAt', 'DESC');
     }
     return () => {
       clearTimeout(debouncedHandleFilter);
+      
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn,environment])
@@ -272,10 +285,18 @@ const getUsers = async (page, size = perPage, sortField='createdAt', sortOrder='
                     <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md w-52" placeholder='Search (min characters 3)' onChange={()=>handleChange(event)} />
                 </div>
                 <DataTable 
+                  // columns={columns}
+                  onSort={handleSort}
+                  sortServer={true}
                   columns={columns.map((column) => ({
                     ...column,
                     sortable: true,
-                    sortFunction: () => debouncedHandleSort(column),
+                    // sortFunction: () => {
+                      
+                    //  return handleSort(column)
+                    //   // debouncedHandleSort(column);
+                      
+                    // },
                   }))}
                  data={records} pagination
                 //  paginationComponentOptions={paginationComponentOptions} 
