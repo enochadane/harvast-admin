@@ -164,7 +164,6 @@ function Notices() {
     const getNotices = async () => { 
         await axios.get(noticesUrl+"?type=all")
             .then(({data})=>{
-                console.log(data);
                 setData(data.notices);
                 setRecords(data.notices);
                 setLoading(false);
@@ -200,17 +199,21 @@ function Notices() {
         <main className='bg-gray-100 min-h-screen p-2'>
             <Header title={"Notices"}/>
             {
-                loading ? <LoadingComponent/>:
+                
     
                 <div className='p-4 bg-white mt-3'>
                     <div className="grid  justify-items-end p-2">
                             
                         <div className='flex items-center space-x-3'>
-                            <button className="p-2 text-sm bg-blue-500 text-white rounded-md" onClick={()=>{setShowModal(true)}}>Create New</button> 
-                            <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" placeholder='Search by content' onChange={()=>handleFilter(event)} />
+                            <button className={`p-2 text-sm ${loading ? 'bg-gray-500' :'bg-blue-500'} text-white rounded-md`} disabled={loading} onClick={()=>{setShowModal(true)}}>Create New</button> 
+                            <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md" disabled={loading} placeholder='Search by content' onChange={()=>handleFilter(event)} />
                         </div>
                     </div>
-                    <DataTable columns={columns} data={records} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
+                    {
+                        loading ? <LoadingComponent/>: 
+                        <DataTable columns={columns} data={records} pagination paginationComponentOptions={paginationComponentOptions} fixedHeader/>
+                    }
+                    
                 </div>
             }
 

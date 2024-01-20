@@ -26,6 +26,7 @@ function Users() {
     const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(true);
+    
     const [ records, setRecords ] = useState(data);
     const [env, setEnv] = useRecoilState(environment);
 
@@ -212,12 +213,6 @@ function Users() {
 let debouncedHandleSort;
 
   const handleSort = (column) => {
-    // if (debouncedHandleSort) {
-    //   console.log('canceled')
-    //   // Cancel the previous debounced call
-    //   clearTimeout(debouncedHandleSort);
-    //   return null;
-    // }
 
     // Reassign the debounced function to cancel the previous call
     debouncedHandleSort = debounce(async () => {
@@ -277,37 +272,35 @@ const getUsers = async (page, size = perPage, sortField='createdAt', sortOrder='
     </Head>
     <main className='bg-gray-100 min-h-screen p-2'>
         <Header title={"Users"}/>
-        {
-            loading ?  <LoadingComponent/> :
+        
+            
 
             <div className='p-4 bg-white mt-4'>
                 <div className="grid justify-items-end p-2">
-                    <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md w-52" placeholder='Search (min characters 3)' onChange={()=>handleChange(event)} />
+                    <input type="text" className="focus:outline-none border border-purple-500 p-2 rounded-md w-52" placeholder='Search (min characters 3)' disabled={loading} onChange={()=>handleChange(event)} />
                 </div>
-                <DataTable 
-                  // columns={columns}
-                  onSort={handleSort}
-                  sortServer={true}
-                  columns={columns.map((column) => ({
-                    ...column,
-                    sortable: true,
-                    // sortFunction: () => {
-                      
-                    //  return handleSort(column)
-                    //   // debouncedHandleSort(column);
-                      
-                    // },
-                  }))}
-                 data={records} pagination
-                //  paginationComponentOptions={paginationComponentOptions} 
-                paginationServer paginationTotalRows={totalRows} 
-                paginationPerPage={perPage} 
-                paginationRowsPerPageOptions={[20,50,100,200]}
-                onChangeRowsPerPage={handlePerRowsChange}
-                onChangePage={handlePageChange}
-                 fixedHeader/>
+                {
+                  loading ? <LoadingComponent/> :
+                  <DataTable 
+                    // columns={columns}
+                    onSort={handleSort}
+                    sortServer={true}
+                    columns={columns.map((column) => ({
+                      ...column,
+                      sortable: true,
+                    }))}
+                  data={records} pagination
+                  //  paginationComponentOptions={paginationComponentOptions} 
+                  paginationServer paginationTotalRows={totalRows} 
+                  paginationPerPage={perPage} 
+                  paginationRowsPerPageOptions={[20,50,100,200]}
+                  onChangeRowsPerPage={handlePerRowsChange}
+                  onChangePage={handlePageChange}
+                  fixedHeader
+                  />
+                }
         </div>
-        }
+        
         
     </main>
     <Modal isOpen={openModal} onClose={() => setOpenModal(false)} row={row} getUsers={getUsers} />
