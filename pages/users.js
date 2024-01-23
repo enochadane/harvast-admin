@@ -39,17 +39,18 @@ function Users() {
     const [totalPages, setTotalPages] = useState(0);
     const [ totalRows, setTotalRows ] = useState(0);
     const [ sortOrder, setSortOrder ] = useState('DESC');
+    const [ sortField, setSortField ] = useState('createdAt');
 
 
   const agentsUrl = env === 'dev' ? "https://app.dev-api.qanvass.net/dev/list-agents" : "https://app.prod-api.qanvass.net/prod/list-agents";
 
   const handlePageChange = page => {
-    getUsers(page);
+    getUsers(page, perPage, sortField, sortOrder);
     setCurrentPage(page);
   };
 
   const handlePerRowsChange = async (newPerPage, page) => {
-    getUsers(page, newPerPage);
+    getUsers(page, newPerPage, sortField, sortOrder);
     setPerPage(newPerPage);
   };
 
@@ -219,11 +220,11 @@ let debouncedHandleSort;
       const { customValue } = column;
       const newSortOrder = sortOrder === 'ASC' ? 'DESC' : 'ASC';
       setSortOrder(newSortOrder);
-      
-      console.log(sortOrder);
 
-      console.log(newSortOrder);
-      console.log(customValue);
+      setSortField(customValue);
+      if(customValue === 'lead_efficiency'){
+        return;
+      }
 
       await getUsers(currentPage, perPage, customValue, newSortOrder);
     }, 300);
