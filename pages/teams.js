@@ -64,6 +64,12 @@ function Notices() {
             
         },
         {
+            name: "SEATS",
+            selector: row => row.seats,
+            sortable: true,
+            
+        },
+        {
             name: "CREATED AT",
             selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
             sortable: true
