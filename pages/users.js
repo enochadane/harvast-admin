@@ -218,14 +218,14 @@ let debouncedHandleSort;
     // Reassign the debounced function to cancel the previous call
     debouncedHandleSort = debounce(async () => {
       const { customValue } = column;
-      const newSortOrder = sortOrder === 'ASC' ? 'DESC' : 'ASC';
+      const newSortOrder = sortOrder === 'ASC' ?  'DESC' :  'ASC';
       setSortOrder(newSortOrder);
 
       setSortField(customValue);
       if(customValue === 'lead_efficiency'){
         return;
       }
-
+      
       await getUsers(currentPage, perPage, customValue, newSortOrder);
     }, 300);
 
@@ -234,6 +234,7 @@ let debouncedHandleSort;
   };
 
 const getUsers = async (page, size = perPage, sortField='createdAt', sortOrder='DESC') => { 
+    
     await axios.get(agentsUrl+`?page=${page}&pageSize=${size}&sortField=${sortField}&sortOrder=${sortOrder}`)
         .then(({data})=>{
             console.log(data);

@@ -58,6 +58,12 @@ function Notices() {
             
         },
         {
+            name: "SUBSCRIPTION STATUS",
+            selector: row => row.subscriptionStatus,
+            sortable: true,
+            
+        },
+        {
             name: "CREATED AT",
             selector: row => moment(row.createdAt).format('MMMM Do YYYY, h:mm:ss a'),
             sortable: true
@@ -103,7 +109,7 @@ function Notices() {
                 loading ? <LoadingComponent/>:
     
                 <div className='p-4 bg-white mt-3'>
-                    <p>Teams <small>(Filtered Out to remove teams with no emails and emails that are internal / test)</small></p>
+                    <p>Teams </p>
                     <div className="grid  justify-items-end p-2">
                         
                         <div className='flex items-center space-x-3'>
