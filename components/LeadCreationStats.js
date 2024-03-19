@@ -1,0 +1,101 @@
+import React from "react";
+import DataTable from "react-data-table-component";
+
+const LeadCreationStats = () => {
+  const columns = [
+    {
+      name: "Realtor",
+      selector: (row) => row.title,
+    },
+    {
+      name: "All Leads",
+      selector: (row) => row.year,
+    },
+    {
+      name: "Hot Leads",
+      selector: (row) => row.year,
+    },
+    {
+      name: "Warm Leads",
+      selector: (row) => row.year,
+    },
+    {
+      name: "Cold Leads",
+      selector: (row) => row.year,
+    },
+  ];
+
+  const data = [
+    {
+      id: 1,
+      title: "Beetlejuice",
+      year: "1988",
+    },
+    {
+      id: 2,
+      title: "Ghostbusters",
+      year: "1984",
+    },
+  ];
+
+  return (
+    <div className="flex flex-col bg-white p-6 rounded-md">
+      <p className="py-3 uppercase">Lead Creation Stats</p>
+      <hr />
+      <div className="flex justify-between mt-3">
+        <div className="flex space-x-3">
+          <div className="flex space-x-2 items-center">
+            <label htmlFor="From">From</label>
+            <input
+              className="focus:outline-none border rounded-md px-1"
+              type="date"
+              id="From"
+              name="From"
+            />
+          </div>
+          <div className="flex space-x-2 items-center">
+            <label htmlFor="To">To </label>
+            <input
+              className="focus:outline-none border rounded-md px-1"
+              type="date"
+              id="To"
+              name="To"
+            />
+          </div>
+        </div>
+        <div className="flex space-x-3 items-center">
+          <button
+            type="button"
+            className="border border-blue-600 rounded-md px-3 cursor-pointer"
+          >
+            MTD
+          </button>
+          <button
+            type="button"
+            className="border border-green-600  rounded-md px-3"
+          >
+            WTD
+          </button>
+          <button
+            type="button"
+            className="border border-orange-600  rounded-md px-3"
+          >
+            YTD
+          </button>
+        </div>
+      </div>
+      <div className="grid justify-items-end p-2">
+        {/* <input
+          type="text"
+          className="focus:outline-none border border-purple-500 p-2 rounded-md w-52"
+          placeholder="Search (min characters 3)"
+          disabled={loading}
+          onChange={() => handleChange(event)}
+        /> */}
+      </div>
+      <DataTable columns={columns} data={data} />
+    </div>
+  );
+};
+
+export default LeadCreationStats;
