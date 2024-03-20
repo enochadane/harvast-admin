@@ -32,6 +32,8 @@ const Sidebar = ({ children }) => {
       setActivePage("notices");
     } else if (currentRoute === "/teams") {
       setActivePage("teams");
+    } else if (currentRoute === "/performanceMetrics") {
+      setActivePage("performanceMetrics");
     }
   }, [currentRoute]);
 
@@ -78,10 +80,10 @@ const Sidebar = ({ children }) => {
               <p className="hidden sm:inline-flex">Dashboard</p>
             </div>
           </Link>
-          <Link href="/performance-metrics">
+          <Link href="/performanceMetrics">
             <div
               className={`flex items-center space-x-2  hover:bg-gray-200 cursor-pointer my-4 p-3 rounded-lg ${
-                activePage === "performance-metrics"
+                activePage === "performanceMetrics"
                   ? `bg-purple-800 text-white`
                   : `bg-gray-100`
               }`}

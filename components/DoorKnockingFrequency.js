@@ -16,13 +16,13 @@ const DoorKnockingFrequency = () => {
   const data = [
     {
       id: 1,
-      title: "Beetlejuice",
-      year: "1988",
+      title: "Felix Kjellberg",
+      year: "0",
     },
     {
       id: 2,
-      title: "Ghostbusters",
-      year: "1984",
+      title: "Ahmed Mohamed",
+      year: "0",
     },
   ];
 
@@ -75,7 +75,7 @@ const DoorKnockingFrequency = () => {
               onChange={() => handleChange(event)}
             /> */}
       </div>
-      <DataTable columns={columns} data={data} />
+      <DataTable columns={columns} data={data} pagination className="h-full" />
     </div>
   );
 };
