@@ -7,6 +7,8 @@ import LeadCreationStats from "@/components/LeadCreationStats";
 import CollectiveConversionRate from "@/components/CollectiveConversionRate";
 import DoorKnockingFrequency from "@/components/DoorKnockingFrequency";
 import AverageLeads from "@/components/AverageLeads";
+import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
+import "react-tabs/style/react-tabs.css";
 
 function PerformanceMetrics() {
   const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
@@ -30,11 +32,28 @@ function PerformanceMetrics() {
       <main className="bg-gray-100 min-h-screen p-2">
         <Header title={"Performance Metrics"} />
 
-        <div className="p-4  mt-4 grid grid-cols-2 gap-3 h-screen">
-          <LeadCreationStats />
-          <CollectiveConversionRate />
-          <DoorKnockingFrequency />
-          <AverageLeads />
+        <div className="p-4 bg-white  mt-4 h-screen">
+          <Tabs>
+            <TabList>
+              <Tab>Lead Creation Stats</Tab>
+              <Tab>Collective Conversion Rate</Tab>
+              <Tab>Door Knocking Frequency</Tab>
+              <Tab>Average Leads</Tab>
+            </TabList>
+
+            <TabPanel>
+              <LeadCreationStats />
+            </TabPanel>
+            <TabPanel>
+              <CollectiveConversionRate />
+            </TabPanel>
+            <TabPanel>
+              <DoorKnockingFrequency />
+            </TabPanel>
+            <TabPanel>
+              <AverageLeads />
+            </TabPanel>
+          </Tabs>
         </div>
       </main>
     </>
