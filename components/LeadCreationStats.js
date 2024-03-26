@@ -13,14 +13,16 @@ const LeadCreationStats = () => {
   const [loading, setLoading] = useState(true);
   const [env, setEnv] = useRecoilState(environment);
   const [token, setToken] = useRecoilState(jwtToken);
-  const startOfMonth = new Date();
 
-  const [startDate, setStartDate] = useState("2024-01-01");
-  const [endDate, setEndDate] = useState("2024-01-31");
+  const [startDate, setStartDate] = useState(
+    moment().startOf("week").format("YYYY-MM-DD")
+  );
+  const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
   const [totalRows, setTotalRows] = useState(0);
   const [dataSets, setDatasets] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [currentFilter, setCurrentFilter] = useState(null);
 
   const leadCreationUrl =
     env === "dev"
@@ -36,25 +38,6 @@ const LeadCreationStats = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, environment]);
-
-  function getStartAndEndOfCurrentMonth() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1; // Months are zero-based
-
-    // Start of the current month
-    const startOfMonth = new Date(year, month - 1, 1);
-    const formattedStartOfMonth = formatDate(startOfMonth);
-
-    // End of the current month
-    const endOfMonth = new Date(year, month, 0);
-    const formattedEndOfMonth = formatDate(endOfMonth);
-
-    return {
-      start: formattedStartOfMonth,
-      end: formattedEndOfMonth,
-    };
-  }
 
   const getLeadCreationStats = async (page, size = perPage) => {
     await axios
@@ -148,6 +131,7 @@ const LeadCreationStats = () => {
   };
 
   const monthToDate = () => {
+    setCurrentFilter("mtd");
     // get the current month and year
     const date = new Date();
     const currentMonth = date.getMonth() + 1;
@@ -171,7 +155,22 @@ const LeadCreationStats = () => {
     getLeadCreationStats(currentPage, perPage);
   };
 
+  const yearToDate = () => {
+    setCurrentFilter("ytd");
+    const currentDate = moment().format("YYYY-MM-DD");
+
+    // get the first day of the current year
+    const firstDay = moment().startOf("year").format("YYYY-MM-DD");
+
+    setStartDate(firstDay);
+    setEndDate(currentDate);
+
+    setLoading(true);
+    getLeadCreationStats(currentPage, perPage);
+  };
+
   const weekToDate = () => {
+    setCurrentFilter("wtd");
     // get the start day of the current week
     const startOfTheWeek = moment().startOf("week").format("YYYY-MM-DD");
     const currentDay = moment().format("YYYY-MM-DD");
@@ -215,31 +214,38 @@ const LeadCreationStats = () => {
               }}
             />
           </div>
-          <di
+          <div
             className="bg-slate-200 p-2 rounded-full cursor-pointer"
             onClick={handleSearch}
           >
             <IoIosSearch />
-          </di>
+          </div>
         </div>
         <div className="flex space-x-3 items-center">
           <button
             type="button"
-            className="border border-blue-600 rounded-md px-3 cursor-pointer"
+            className={`border border-blue-600 ${
+              currentFilter === "mtd" ? "bg-green-500 text-white" : ""
+            } text-black rounded-md px-3 cursor-pointer`}
             onClick={monthToDate}
           >
             MTD
           </button>
           <button
             type="button"
-            className="border border-green-600  rounded-md px-3"
+            className={`border border-blue-600 ${
+              currentFilter === "wtd" ? "bg-green-500 text-white" : ""
+            } text-black rounded-md px-3 cursor-pointer`}
             onClick={weekToDate}
           >
             WTD
           </button>
           <button
             type="button"
-            className="border border-orange-600  rounded-md px-3"
+            className={`border border-orange-600 ${
+              currentFilter === "ytd" ? "bg-green-500 text-white" : ""
+            } text-black rounded-md px-3 cursor-pointer`}
+            onClick={yearToDate}
           >
             YTD
           </button>

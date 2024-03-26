@@ -1,7 +1,63 @@
-import React from "react";
+import React, { useState } from "react";
 import DataTable from "react-data-table-component";
+import { environment, jwtToken, loggedInState } from "@/recoil_state";
+import { useRecoilState } from "recoil";
+import axios from "axios";
+import LoadingComponent from "./LoadingComponent";
+import { IoIosSearch } from "react-icons/io";
+import moment from "moment";
 
 const CollectiveConversionRate = () => {
+  const [perPage, setPerPage] = useState(20);
+  const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
+  const [loading, setLoading] = useState(true);
+  const [env, setEnv] = useRecoilState(environment);
+  const [token, setToken] = useRecoilState(jwtToken);
+
+  const [startDate, setStartDate] = useState(moment().format("YYYY-MM-DD"));
+  const [endDate, setEndDate] = useState(
+    moment().startOf("week").format("YYYY-MM-DD")
+  );
+  const [totalRows, setTotalRows] = useState(0);
+  const [dataSets, setDatasets] = useState([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const collectiveConversionRateUrl =
+    env === "dev"
+      ? "https://app.dev-api.qanvass.net/dev/performanceMetrics/collectiveConversionRate"
+      : "https://app.prod-api.qanvass.net/prod/performanceMetrics/collectiveConversionRate";
+
+  const getCollectiveConversionRateData = async (page, size = perPage) => {
+    await axios
+      .get(
+        collectiveConversionRateUrl +
+          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+      .then(({ data }) => {
+        console.log(data);
+        setDatasets(data.agentStats);
+        setTotalPages(data.totalPages);
+        setTotalRows(data.totalAgentsCount);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.log(err);
+        if (err.response.status === 401) {
+          alert("Session expired. Please login again");
+
+          setIsLoggedIn(false);
+          setToken("");
+          window.location.href = "/";
+        }
+      });
+  };
+
   const columns = [
     {
       name: "Realtor",
@@ -26,16 +82,17 @@ const CollectiveConversionRate = () => {
   ];
 
   const data = [
-    {
-      id: 1,
-      title: "Felix Kjellberg",
-      year: "0",
-    },
-    {
-      id: 2,
-      title: "Ahmed Mohamed",
-      year: "0",
-    },
+    {},
+    // {
+    //   id: 1,
+    //   title: "Felix Kjellberg",
+    //   year: "0",
+    // },
+    // {
+    //   id: 2,
+    //   title: "Ahmed Mohamed",
+    //   year: "0",
+    // },
   ];
 
   return (

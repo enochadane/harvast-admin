@@ -26,16 +26,17 @@ const AverageLeads = () => {
   ];
 
   const data = [
-    {
-      id: 1,
-      title: "Felix Kjellberg",
-      year: "0",
-    },
-    {
-      id: 2,
-      title: "Ahmed Mohamed",
-      year: "0",
-    },
+    {},
+    // {
+    //   id: 1,
+    //   title: "Felix Kjellberg",
+    //   year: "0",
+    // },
+    // {
+    //   id: 2,
+    //   title: "Ahmed Mohamed",
+    //   year: "0",
+    // },
   ];
 
   return (
