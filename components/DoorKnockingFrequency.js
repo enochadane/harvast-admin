@@ -24,7 +24,7 @@ const DoorKnockingFrequency = () => {
   const [dataSets, setDatasets] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentFilter, setCurrentFilter] = useState("");
+  const [currentFilter, setCurrentFilter] = useState("week");
 
   const doorKnockingFrequencyUrl =
     env === "dev"

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
 import { environment, jwtToken, loggedInState } from "@/recoil_state";
 import { useRecoilState } from "recoil";
@@ -57,6 +57,10 @@ const CollectiveConversionRate = () => {
         }
       });
   };
+
+  useEffect(() => {
+    getCollectiveConversionRateData(1, 20);
+  }, []);
 
   const columns = [
     {
