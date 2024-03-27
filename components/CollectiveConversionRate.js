@@ -79,7 +79,7 @@ const CollectiveConversionRate = () => {
         Collective Conversion Stats of top 100 Realtors
       </p>
       <hr />
-      <div className="flex justify-between mt-3">
+      {/* <div className="flex justify-between mt-3">
         <div className="flex space-x-3">
           <div className="flex space-x-2 items-center">
             <label htmlFor="From">From</label>
@@ -120,7 +120,7 @@ const CollectiveConversionRate = () => {
             YTD
           </button>
         </div>
-      </div>
+      </div> */}
       <div className="grid justify-items-end p-2">
         {/* <input
               type="text"
@@ -130,12 +130,17 @@ const CollectiveConversionRate = () => {
               onChange={() => handleChange(event)}
             /> */}
       </div>
-      <DataTable
-        columns={columns}
-        data={dataSets}
-        pagination
-        className="h-full"
-      />
+      {loading ? (
+        <LoadingComponent />
+      ) : (
+        <DataTable
+          columns={columns}
+          data={dataSets}
+          pagination
+          paginationPerPage={perPage}
+          className="h-full"
+        />
+      )}
     </div>
   );
 };
