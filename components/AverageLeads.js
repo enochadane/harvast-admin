@@ -86,15 +86,16 @@ const AverageLeads = () => {
     },
     {
       name: "Per Week",
-      selector: (row) => row.averageLeadsPerWeek,
+      selector: (row) => row.averageLeadsPerWeek.toFixed(1),
     },
     {
       name: "Per Month",
-      selector: (row) => row.averageLeadsPerMonth,
+      selector: (row) => row.averageLeadsPerMonth.toFixed(1),
     },
     {
       name: "Per Year",
-      selector: (row) => row.averageLeadsPerYear ?? 0,
+      selector: (row) =>
+        row.averageLeadsPerYear ? row.averageLeadsPerYear.toFixed(1) : 0.0,
     },
     {
       name: "Weeks Since Reg",

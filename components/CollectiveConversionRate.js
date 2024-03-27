@@ -41,7 +41,7 @@ const CollectiveConversionRate = () => {
       )
       .then(({ data }) => {
         console.log(data);
-        setDatasets(data.agentStats);
+        setDatasets(data.conversionRate);
         setTotalPages(data.totalPages);
         setTotalRows(data.totalAgentsCount);
         setLoading(false);
@@ -65,38 +65,12 @@ const CollectiveConversionRate = () => {
   const columns = [
     {
       name: "Realtor",
-      selector: (row) => row.title,
+      selector: (row) => row.firstName,
     },
     {
-      name: "All Leads",
-      selector: (row) => row.year,
+      name: "Conversions",
+      selector: (row) => row.locationCount,
     },
-    {
-      name: "Hot Leads",
-      selector: (row) => row.year,
-    },
-    {
-      name: "Cold Leads",
-      selector: (row) => row.year,
-    },
-    {
-      name: "Warm Leads",
-      selector: (row) => row.year,
-    },
-  ];
-
-  const data = [
-    {},
-    // {
-    //   id: 1,
-    //   title: "Felix Kjellberg",
-    //   year: "0",
-    // },
-    // {
-    //   id: 2,
-    //   title: "Ahmed Mohamed",
-    //   year: "0",
-    // },
   ];
 
   return (
@@ -156,7 +130,12 @@ const CollectiveConversionRate = () => {
               onChange={() => handleChange(event)}
             /> */}
       </div>
-      <DataTable columns={columns} data={data} pagination className="h-full" />
+      <DataTable
+        columns={columns}
+        data={dataSets}
+        pagination
+        className="h-full"
+      />
     </div>
   );
 };
