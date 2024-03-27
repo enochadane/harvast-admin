@@ -65,7 +65,7 @@ const CollectiveConversionRate = () => {
   const columns = [
     {
       name: "Realtor",
-      selector: (row) => row.firstName,
+      selector: (row) => row.firstName + " " + row.lastName,
     },
     {
       name: "Conversions",
