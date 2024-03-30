@@ -1,0 +1,223 @@
+import React, { useEffect, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { addDays, format } from "date-fns";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { DateRange } from "react-day-picker";
+
+import { cn } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+import { Button } from "../ui/button";
+import axios from "axios";
+import { useRecoilState } from "recoil";
+import { environment, jwtToken, loggedInState } from "@/recoil_state";
+
+const CollectiveLeadEfficiency = () => {
+  const [token, setToken] = useRecoilState(jwtToken);
+  const [env, setEnv] = useRecoilState(environment);
+  const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
+  const [date, setDate] = useState({
+    from: new Date(),
+    to: addDays(new Date(), 7),
+  });
+
+  const collectiveLeadConversionUrl =
+    env === "dev"
+      ? "https://app.dev-api.qanvass.net/dev/performanceMetrics/collectiveLeadEfficiency"
+      : "https://app.prod-api.qanvass.net/prod/performanceMetrics/collectiveLeadEfficiency";
+
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [allTime, setAllTime] = useState(true);
+  const [collectiveLeadEfficiency, setCollectiveLeadEfficiency] = useState([]);
+  const [allLeads, setAllLeads] = useState(0);
+  const [hotLeads, setHotLeads] = useState(0);
+  const [warmLeads, setWarmLeads] = useState(0);
+  const [coldLeads, setColdLeads] = useState(0);
+  const [totalLeads, setTotalLeads] = useState(0);
+  const [showDateRange, setShowDateRange] = useState(true);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      window.location.href = "/";
+    }
+    return () => {
+      console.log("unmounting");
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn, environment]);
+
+  const getCollectiveLeadEfficiency = async () => {
+    let fullUrl =
+      collectiveLeadConversionUrl +
+      `?startDate=${startDate}&endDate=${endDate}`;
+
+    if (allTime) {
+      fullUrl = collectiveLeadConversionUrl;
+    }
+    await axios
+      .get(fullUrl, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then(({ data }) => {
+        console.log(data);
+        setCollectiveLeadEfficiency(data.collectiveLeadEfficiencyData);
+        var response = data.collectiveLeadEfficiencyData;
+        setAllLeads(response.allLeads);
+        setHotLeads(response.hotLeads);
+        setColdLeads(response.coldLeads);
+        setWarmLeads(response.warmLeads);
+        setTotalLeads(response.totalLeads);
+
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.log(err);
+        if (err.response.status === 401) {
+          alert("Session expired. Please login again");
+
+          setIsLoggedIn(false);
+          setToken("");
+          window.location.href = "/";
+        }
+      });
+  };
+
+  useEffect(() => {
+    getCollectiveLeadEfficiency();
+  }, []);
+
+  const dateButtonSelected = (button) => {
+    if (button === "dateRange") {
+      setShowDateRange(!showDateRange);
+      setAllTime(false);
+    }
+  };
+
+  return (
+    <div className="pb-6 ">
+      <div className="py-3">
+        <div className="flex justify-between">
+          <h1>COLLECTIVE LEAD EFFICIENCY</h1>
+          <div className="flex space-x-3">
+            <Button className={`${allTime ? "bg-blue-500" : "bg-gray-400"}`}>
+              All Time
+            </Button>
+            <Button
+              className={`${allTime ? "bg-blue-500" : "bg-amber-300"}`}
+              onClick={() => dateButtonSelected("dateRange")}
+            >
+              {showDateRange ? "Hide" : "Show"} Date Range
+            </Button>
+            {!showDateRange && (
+              <>
+                <Button>WTD</Button>
+                <Button>MTD</Button>
+                <Button>YTD</Button>
+              </>
+            )}
+            {showDateRange && (
+              <div className={cn("grid gap-2", "")}>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="date"
+                      variant={"outline"}
+                      className={cn(
+                        "w-[300px] justify-start text-left font-normal",
+                        !date && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {date?.from ? (
+                        date.to ? (
+                          <>
+                            {format(date.from, "LLL dd, y")} -{" "}
+                            {format(date.to, "LLL dd, y")}
+                          </>
+                        ) : (
+                          format(date.from, "LLL dd, y")
+                        )
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      initialFocus
+                      mode="range"
+                      defaultMonth={date?.from}
+                      selected={date}
+                      onSelect={setDate}
+                      numberOfMonths={2}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-5 gap-3 pt-1">
+        <Card>
+          <CardHeader>
+            <CardTitle>All Leads</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <h2 className="text-2xl">{(allLeads / totalLeads).toFixed(2)}%</h2>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Hot Leads</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <h2 className="text-2xl">{(hotLeads / totalLeads).toFixed(2)}%</h2>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Warm Leads</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <h2 className="text-2xl">{(warmLeads / totalLeads).toFixed(2)}%</h2>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Cold Leads</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <h2 className="text-2xl">{(coldLeads / totalLeads).toFixed(2)}%</h2>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Total Leads</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <h2 className="text-2xl">{totalLeads}</h2>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default CollectiveLeadEfficiency;
