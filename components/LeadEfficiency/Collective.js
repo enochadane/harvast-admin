@@ -121,29 +121,41 @@ const CollectiveLeadEfficiency = () => {
 
       if (button === "allTime") {
         // use the above values
+        setStartDate(start);
+        setEndDate(end);
+        triggerDataRefresh();
       }
 
       if (button === "wtd") {
         // get start of Week
         end = moment().format("YYYY-MM-DD");
         start = moment().startOf("week").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+        triggerDataRefresh();
       }
 
       if (button === "mtd") {
         // get start of Month
         end = moment().format("YYYY-MM-DD");
         start = moment().startOf("month").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+        triggerDataRefresh();
       }
 
       if (button === "ytd") {
         start = moment().startOf("year").format("YYYY-MM-DD");
         end = moment().format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+        triggerDataRefresh();
       }
-
-      setStartDate(start);
-      setEndDate(end);
-      getCollectiveLeadEfficiency();
     }
+  };
+
+  const triggerDataRefresh = () => {
+    getCollectiveLeadEfficiency();
   };
 
   const handleDateRangeSelect = (selectedDates) => {
@@ -157,8 +169,8 @@ const CollectiveLeadEfficiency = () => {
     console.log(selectedDates);
     if (selectedDates && selectedDates.from && selectedDates.to) {
       console.log("both dates selected");
-      setStartDate(format(selectedDates.from, "yyyy-MM-dd"));
-      setEndDate(format(selectedDates.to, "yyyy-MM-dd"));
+      setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
+      setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
       setDate(selectedDates);
       getCollectiveLeadEfficiency();
     }
@@ -291,7 +303,7 @@ const CollectiveLeadEfficiency = () => {
             )}
           </CardContent>
           <CardFooter>
-            <Badge variant="outline">{hotLeads}</Badge>
+            {!loading && <Badge variant="outline">{hotLeads}</Badge>}
           </CardFooter>
         </Card>
         <Card>
@@ -308,7 +320,7 @@ const CollectiveLeadEfficiency = () => {
             )}
           </CardContent>
           <CardFooter>
-            <Badge variant="outline">{warmLeads}</Badge>
+            {!loading && <Badge variant="outline">{warmLeads}</Badge>}
           </CardFooter>
         </Card>
         <Card>
@@ -325,7 +337,7 @@ const CollectiveLeadEfficiency = () => {
             )}
           </CardContent>
           <CardFooter>
-            <Badge variant="outline">{coldLeads}</Badge>
+            {!loading && <Badge variant="outline">{coldLeads}</Badge>}
           </CardFooter>
         </Card>
         <Card>
