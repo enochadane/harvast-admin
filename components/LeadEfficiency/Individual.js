@@ -14,6 +14,7 @@ import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { addDays, format } from "date-fns";
+import LoadingComponent from "../LoadingComponent";
 
 const IndividualLeadEfficiency = () => {
   const [token, setToken] = useRecoilState(jwtToken);
@@ -252,18 +253,22 @@ const IndividualLeadEfficiency = () => {
         </div>
       </div>
       <div>
-        <DataTable
-          columns={columns}
-          data={dataSet}
-          pagination
-          //   paginationServer
-          //   paginationTotalRows={totalRows}
-          //   paginationPerPage={perPage}
-          //   onChangeRowsPerPage={handlePerRowsChange}
-          //   onChangePage={handlePageChange}
-          fixedHeader
-          className="h-full"
-        />
+        {loading ? (
+          <LoadingComponent />
+        ) : (
+          <DataTable
+            columns={columns}
+            data={dataSet}
+            pagination
+            //   paginationServer
+            //   paginationTotalRows={totalRows}
+            //   paginationPerPage={perPage}
+            //   onChangeRowsPerPage={handlePerRowsChange}
+            //   onChangePage={handlePageChange}
+            fixedHeader
+            className="h-full"
+          />
+        )}
       </div>
     </div>
   );
