@@ -23,6 +23,9 @@ import { Button } from "../ui/button";
 import axios from "axios";
 import { useRecoilState } from "recoil";
 import { environment, jwtToken, loggedInState } from "@/recoil_state";
+import { Badge } from "../ui/badge";
+import moment from "moment";
+import LoadingComponent from "../LoadingComponent";
 
 const CollectiveLeadEfficiency = () => {
   const [token, setToken] = useRecoilState(jwtToken);
@@ -49,6 +52,7 @@ const CollectiveLeadEfficiency = () => {
   const [coldLeads, setColdLeads] = useState(0);
   const [totalLeads, setTotalLeads] = useState(0);
   const [showDateRange, setShowDateRange] = useState(true);
+  const [selectedButton, setSelectedButton] = useState("allTime");
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -65,9 +69,10 @@ const CollectiveLeadEfficiency = () => {
       collectiveLeadConversionUrl +
       `?startDate=${startDate}&endDate=${endDate}`;
 
-    if (allTime) {
+    if (selectedButton == "allTime") {
       fullUrl = collectiveLeadConversionUrl;
     }
+    setLoading(true);
     await axios
       .get(fullUrl, {
         headers: {
@@ -103,9 +108,59 @@ const CollectiveLeadEfficiency = () => {
   }, []);
 
   const dateButtonSelected = (button) => {
-    if (button === "dateRange") {
-      setShowDateRange(!showDateRange);
-      setAllTime(false);
+    console.log("button", button);
+    console.log("selectedButton", selectedButton);
+    if (button === "dateRange" && selectedButton == "dateRange") {
+      console.log("here");
+      setSelectedButton("");
+    } else {
+      setSelectedButton(button);
+
+      var start = "";
+      var end = "";
+
+      if (button === "allTime") {
+        // use the above values
+      }
+
+      if (button === "wtd") {
+        // get start of Week
+        end = moment().format("YYYY-MM-DD");
+        start = moment().startOf("week").format("YYYY-MM-DD");
+      }
+
+      if (button === "mtd") {
+        // get start of Month
+        end = moment().format("YYYY-MM-DD");
+        start = moment().startOf("month").format("YYYY-MM-DD");
+      }
+
+      if (button === "ytd") {
+        start = moment().startOf("year").format("YYYY-MM-DD");
+        end = moment().format("YYYY-MM-DD");
+      }
+
+      setStartDate(start);
+      setEndDate(end);
+      getCollectiveLeadEfficiency();
+    }
+  };
+
+  const handleDateRangeSelect = (selectedDates) => {
+    // if (selectedDates.length === 2) {
+    //   // Two dates were selected, set the date range
+    //   setDateRange({ from: selectedDates[0], to: selectedDates[1] });
+    // } else {
+    //   // Only one date was selected, treat it as the start of a new range
+    //   setDateRange({ from: selectedDates[0], to: null });
+    // }
+    console.log(selectedDates);
+    if (selectedDates && selectedDates.from && selectedDates.to) {
+      console.log("both dates selected");
+      setStartDate(format(selectedDates.from, "yyyy-MM-dd"));
+      setEndDate(format(selectedDates.to, "yyyy-MM-dd"));
+      setDate(selectedDates);
+      getCollectiveLeadEfficiency();
     }
   };
 
@@ -115,23 +170,53 @@ const CollectiveLeadEfficiency = () => {
         <div className="flex justify-between">
           <h1>COLLECTIVE LEAD EFFICIENCY</h1>
           <div className="flex space-x-3">
-            <Button className={`${allTime ? "bg-blue-500" : "bg-gray-400"}`}>
+            <Button
+              className={`${
+                selectedButton == "allTime" ? "bg-blue-500" : "bg-black"
+              }`}
+              onClick={() => dateButtonSelected("allTime")}
+            >
               All Time
             </Button>
             <Button
-              className={`${allTime ? "bg-blue-500" : "bg-amber-300"}`}
-              onClick={() => dateButtonSelected("dateRange")}
+              className={`${
+                selectedButton == "dateRange" ? "bg-blue-500" : "bg-black"
+              }`}
+              onClick={() => {
+                dateButtonSelected("dateRange");
+              }}
             >
-              {showDateRange ? "Hide" : "Show"} Date Range
+              {selectedButton == "dateRange" ? "Hide" : "Show"} Date Range
             </Button>
-            {!showDateRange && (
+            {selectedButton !== "dateRange" && (
               <>
-                <Button>WTD</Button>
-                <Button>MTD</Button>
-                <Button>YTD</Button>
+                <Button
+                  className={`${
+                    selectedButton == "wtd" ? "bg-blue-500" : "bg-black"
+                  }`}
+                  onClick={() => dateButtonSelected("wtd")}
+                >
+                  WTD
+                </Button>
+                <Button
+                  className={`${
+                    selectedButton == "mtd" ? "bg-blue-500" : "bg-black"
+                  }`}
+                  onClick={() => dateButtonSelected("mtd")}
+                >
+                  MTD
+                </Button>
+                <Button
+                  className={`${
+                    selectedButton == "ytd" ? "bg-blue-500" : "bg-black"
+                  }`}
+                  onClick={() => dateButtonSelected("ytd")}
+                >
+                  YTD
+                </Button>
               </>
             )}
-            {showDateRange && (
+            {selectedButton == "dateRange" && (
               <div className={cn("grid gap-2", "")}>
                 <Popover>
                   <PopoverTrigger asChild>
@@ -164,7 +249,7 @@ const CollectiveLeadEfficiency = () => {
                       mode="range"
                       defaultMonth={date?.from}
                       selected={date}
-                      onSelect={setDate}
+                      onSelect={handleDateRangeSelect}
                       numberOfMonths={2}
                     />
                   </PopoverContent>
@@ -180,39 +265,79 @@ const CollectiveLeadEfficiency = () => {
             <CardTitle>All Leads</CardTitle>
           </CardHeader>
           <CardContent>
-            <h2 className="text-2xl">{(allLeads / totalLeads).toFixed(2)}%</h2>
+            {loading ? (
+              <LoadingComponent />
+            ) : (
+              <h2 className="text-2xl">
+                {(allLeads / totalLeads).toFixed(2)}%
+              </h2>
+            )}
           </CardContent>
+          <CardFooter>
+            {!loading && <Badge variant="outline">{allLeads}</Badge>}
+          </CardFooter>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle>Hot Leads</CardTitle>
           </CardHeader>
           <CardContent>
-            <h2 className="text-2xl">{(hotLeads / totalLeads).toFixed(2)}%</h2>
+            {loading ? (
+              <LoadingComponent />
+            ) : (
+              <h2 className="text-2xl">
+                {(hotLeads / totalLeads).toFixed(2)}%
+              </h2>
+            )}
           </CardContent>
+          <CardFooter>
+            <Badge variant="outline">{hotLeads}</Badge>
+          </CardFooter>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle>Warm Leads</CardTitle>
           </CardHeader>
           <CardContent>
-            <h2 className="text-2xl">{(warmLeads / totalLeads).toFixed(2)}%</h2>
+            {loading ? (
+              <LoadingComponent />
+            ) : (
+              <h2 className="text-2xl">
+                {(warmLeads / totalLeads).toFixed(2)}%
+              </h2>
+            )}
           </CardContent>
+          <CardFooter>
+            <Badge variant="outline">{warmLeads}</Badge>
+          </CardFooter>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle>Cold Leads</CardTitle>
           </CardHeader>
           <CardContent>
-            <h2 className="text-2xl">{(coldLeads / totalLeads).toFixed(2)}%</h2>
+            {loading ? (
+              <LoadingComponent />
+            ) : (
+              <h2 className="text-2xl">
+                {(coldLeads / totalLeads).toFixed(2)}%
+              </h2>
+            )}
           </CardContent>
+          <CardFooter>
+            <Badge variant="outline">{coldLeads}</Badge>
+          </CardFooter>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle>Total Leads</CardTitle>
           </CardHeader>
           <CardContent>
-            <h2 className="text-2xl">{totalLeads}</h2>
+            {loading ? (
+              <LoadingComponent />
+            ) : (
+              <h2 className="text-2xl">{totalLeads}</h2>
+            )}
           </CardContent>
         </Card>
       </div>
