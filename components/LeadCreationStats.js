@@ -51,14 +51,14 @@ const LeadCreationStats = () => {
         }
       )
       .then(({ data }) => {
-        console.log(data);
+        // console.log(data);
         setDatasets(data.agentStats);
         setTotalPages(data.totalPages);
         setTotalRows(data.totalAgentsCount);
         setLoading(false);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
         if (err.response.status === 401) {
           alert("Session expired. Please login again");
 

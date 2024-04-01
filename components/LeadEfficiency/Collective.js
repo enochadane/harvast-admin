@@ -44,14 +44,12 @@ const CollectiveLeadEfficiency = () => {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [allTime, setAllTime] = useState(true);
   const [collectiveLeadEfficiency, setCollectiveLeadEfficiency] = useState([]);
   const [allLeads, setAllLeads] = useState(0);
   const [hotLeads, setHotLeads] = useState(0);
   const [warmLeads, setWarmLeads] = useState(0);
   const [coldLeads, setColdLeads] = useState(0);
   const [totalLeads, setTotalLeads] = useState(0);
-  const [showDateRange, setShowDateRange] = useState(true);
   const [selectedButton, setSelectedButton] = useState("allTime");
 
   useEffect(() => {
@@ -59,7 +57,7 @@ const CollectiveLeadEfficiency = () => {
       window.location.href = "/";
     }
     return () => {
-      console.log("unmounting");
+      //   console.log("unmounting");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, environment]);
@@ -80,7 +78,7 @@ const CollectiveLeadEfficiency = () => {
         },
       })
       .then(({ data }) => {
-        console.log(data);
+        // console.log(data);
         setCollectiveLeadEfficiency(data.collectiveLeadEfficiencyData);
         var response = data.collectiveLeadEfficiencyData;
         setAllLeads(response.allLeads);
@@ -108,10 +106,7 @@ const CollectiveLeadEfficiency = () => {
   }, []);
 
   const dateButtonSelected = (button) => {
-    console.log("button", button);
-    console.log("selectedButton", selectedButton);
     if (button === "dateRange" && selectedButton == "dateRange") {
-      console.log("here");
       setSelectedButton("");
     } else {
       setSelectedButton(button);
@@ -159,16 +154,7 @@ const CollectiveLeadEfficiency = () => {
   };
 
   const handleDateRangeSelect = (selectedDates) => {
-    // if (selectedDates.length === 2) {
-    //   // Two dates were selected, set the date range
-    //   setDateRange({ from: selectedDates[0], to: selectedDates[1] });
-    // } else {
-    //   // Only one date was selected, treat it as the start of a new range
-    //   setDateRange({ from: selectedDates[0], to: null });
-    // }
-    console.log(selectedDates);
     if (selectedDates && selectedDates.from && selectedDates.to) {
-      console.log("both dates selected");
       setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
       setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
       setDate(selectedDates);
@@ -281,7 +267,7 @@ const CollectiveLeadEfficiency = () => {
               <LoadingComponent />
             ) : (
               <h2 className="text-2xl">
-                {(allLeads / totalLeads).toFixed(2)}%
+                {totalLeads == 0 ? 0 : (allLeads / totalLeads).toFixed(2)}%
               </h2>
             )}
           </CardContent>
@@ -298,7 +284,7 @@ const CollectiveLeadEfficiency = () => {
               <LoadingComponent />
             ) : (
               <h2 className="text-2xl">
-                {(hotLeads / totalLeads).toFixed(2)}%
+                {totalLeads == 0 ? 0 : (hotLeads / totalLeads).toFixed(2)}%
               </h2>
             )}
           </CardContent>
@@ -315,7 +301,7 @@ const CollectiveLeadEfficiency = () => {
               <LoadingComponent />
             ) : (
               <h2 className="text-2xl">
-                {(warmLeads / totalLeads).toFixed(2)}%
+                {totalLeads == 0 ? 0 : (warmLeads / totalLeads).toFixed(2)}%
               </h2>
             )}
           </CardContent>
@@ -332,7 +318,7 @@ const CollectiveLeadEfficiency = () => {
               <LoadingComponent />
             ) : (
               <h2 className="text-2xl">
-                {(coldLeads / totalLeads).toFixed(2)}%
+                {totalLeads == 0 ? 0 : (coldLeads / totalLeads).toFixed(2)}%
               </h2>
             )}
           </CardContent>
