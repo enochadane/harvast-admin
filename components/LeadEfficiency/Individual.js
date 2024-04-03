@@ -15,10 +15,12 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { addDays, format } from "date-fns";
 import LoadingComponent from "../LoadingComponent";
+import { Input } from "@/components/ui/input";
 
 const IndividualLeadEfficiency = () => {
   const [token, setToken] = useRecoilState(jwtToken);
   const [env, setEnv] = useRecoilState(environment);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const individualLeadConversionUrl =
     env === "dev"
@@ -46,7 +48,7 @@ const IndividualLeadEfficiency = () => {
     await axios
       .get(
         individualLeadConversionUrl +
-          `?startDate=${startDate}&endDate=${endDate}&page=${currentPage}&pageSize=${perPage}`,
+          `?startDate=${startDate}&endDate=${endDate}&page=${currentPage}&pageSize=${perPage}&agentName=${searchTerm}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -65,8 +67,23 @@ const IndividualLeadEfficiency = () => {
   };
 
   useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      // Call your search function here with the searchTerm
+      console.log("Search term:", searchTerm);
+      getIndividualLeadEfficiency();
+    }, 500); // Adjust the delay as needed (e.g., 300 milliseconds)
+
+    return () => clearTimeout(delayDebounceFn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
+
+  useEffect(() => {
     getIndividualLeadEfficiency();
   }, []);
+
+  const handleChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
 
   const handleDateRangeSelect = (selectedDates) => {
     if (selectedDates && selectedDates.from && selectedDates.to) {
@@ -160,9 +177,15 @@ const IndividualLeadEfficiency = () => {
   return (
     <div>
       <div className="py-3">
-        <div className="flex justify-between">
+        <div className="flex justify-between items-center">
           <h1>INDIVIDUAL LEAD EFFICIENCY</h1>
-          <div className="flex space-x-3">
+          <div className="flex space-x-3 items-center">
+            <Input
+              type="text"
+              placeholder="Search by name"
+              value={searchTerm}
+              onChange={handleChange}
+            />
             <Button
               className={`${
                 selectedButton == "allTime" ? "bg-blue-500" : "bg-black"
