@@ -6,9 +6,10 @@ import axios from "axios";
 import LoadingComponent from "./LoadingComponent";
 import { IoIosSearch } from "react-icons/io";
 import moment from "moment";
+import { Input } from "./ui/input";
 
 const CollectiveConversionRate = () => {
-  const [perPage, setPerPage] = useState(20);
+  const [perPage, setPerPage] = useState(25);
   const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
   const [loading, setLoading] = useState(true);
   const [env, setEnv] = useRecoilState(environment);
@@ -20,8 +21,10 @@ const CollectiveConversionRate = () => {
   );
   const [totalRows, setTotalRows] = useState(0);
   const [dataSets, setDatasets] = useState([]);
+  const [allData, setAllData] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const collectiveConversionRateUrl =
     env === "dev"
@@ -42,6 +45,7 @@ const CollectiveConversionRate = () => {
       .then(({ data }) => {
         console.log(data);
         setDatasets(data.conversionRate);
+        setAllData(data.conversionRate);
         setTotalPages(data.totalPages);
         setTotalRows(data.totalAgentsCount);
         setLoading(false);
@@ -73,54 +77,42 @@ const CollectiveConversionRate = () => {
     },
   ];
 
+  const handleChange = (e) => {
+    setSearchTerm(e.target.value);
+
+    if (e.target.value.length >= 3) {
+      // search through the data
+      const results = dataSets.filter((data) => {
+        return (
+          data.firstName.toLowerCase().includes(e.target.value.toLowerCase()) ||
+          data.lastName.toLowerCase().includes(e.target.value.toLowerCase())
+        );
+      });
+      setDatasets(results);
+    } else {
+      setDatasets(allData);
+    }
+  };
+
   return (
     <div className="flex flex-col bg-white p-6 rounded-md">
-      <p className="py-3 uppercase">
-        Collective Conversion Stats of top 100 Realtors
-      </p>
+      <div className="flex justify-between">
+        <div>
+          <p className="py-3 uppercase text-sm">
+            Collective Conversion Stats of top 100 Realtors
+          </p>
+        </div>
+        <div>
+          <Input
+            type="text"
+            placeholder="Search by name"
+            value={searchTerm}
+            onChange={handleChange}
+          />
+        </div>
+      </div>
       <hr />
-      {/* <div className="flex justify-between mt-3">
-        <div className="flex space-x-3">
-          <div className="flex space-x-2 items-center">
-            <label htmlFor="From">From</label>
-            <input
-              className="focus:outline-none border rounded-md px-1"
-              type="date"
-              id="From"
-              name="From"
-            />
-          </div>
-          <div className="flex space-x-2 items-center">
-            <label htmlFor="To">To </label>
-            <input
-              className="focus:outline-none border rounded-md px-1"
-              type="date"
-              id="To"
-              name="To"
-            />
-          </div>
-        </div>
-        <div className="flex space-x-3 items-center">
-          <button
-            type="button"
-            className="border border-blue-600  rounded-md px-3 cursor-pointer"
-          >
-            MTD
-          </button>
-          <button
-            type="button"
-            className="border border-green-600 rounded-md px-3"
-          >
-            WTD
-          </button>
-          <button
-            type="button"
-            className="border border-orange-600 rounded-md px-3"
-          >
-            YTD
-          </button>
-        </div>
-      </div> */}
+
       <div className="grid justify-items-end p-2">
         {/* <input
               type="text"

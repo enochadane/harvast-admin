@@ -6,16 +6,27 @@ import axios from "axios";
 import LoadingComponent from "./LoadingComponent";
 import { IoIosSearch } from "react-icons/io";
 import moment from "moment";
+import { Input } from "@/components/ui/input";
+import { Button } from "./ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
+import { addDays, format } from "date-fns";
 
 const LeadCreationStats = () => {
-  const [perPage, setPerPage] = useState(20);
+  const [perPage, setPerPage] = useState(25);
   const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
   const [loading, setLoading] = useState(true);
   const [env, setEnv] = useRecoilState(environment);
   const [token, setToken] = useRecoilState(jwtToken);
 
   const [startDate, setStartDate] = useState(
-    moment().startOf("week").format("YYYY-MM-DD")
+    moment().subtract(1, "months").startOf("month").format("YYYY-MM-DD")
   );
   const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
   const [totalRows, setTotalRows] = useState(0);
@@ -23,6 +34,13 @@ const LeadCreationStats = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentFilter, setCurrentFilter] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedButton, setSelectedButton] = useState("");
+
+  const [date, setDate] = useState({
+    from: moment().subtract(1, "months").startOf("month").format("YYYY-MM-DD"),
+    to: moment().format("YYYY-MM-DD"),
+  });
 
   const leadCreationUrl =
     env === "dev"
@@ -39,11 +57,25 @@ const LeadCreationStats = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, environment]);
 
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      // Call your search function here with the searchTerm
+      console.log("Search term:", searchTerm);
+      getLeadCreationStats(1, perPage);
+    }, 500); // Adjust the delay as needed (e.g., 300 milliseconds)
+
+    return () => clearTimeout(delayDebounceFn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
+  const handleChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
   const getLeadCreationStats = async (page, size = perPage) => {
+    setLoading(true);
     await axios
       .get(
         leadCreationUrl +
-          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}`,
+          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}&agentName=${searchTerm}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -70,13 +102,58 @@ const LeadCreationStats = () => {
   };
 
   useEffect(() => {
-    getLeadCreationStats(1, 20);
+    getLeadCreationStats(1, perPage);
   }, []);
+
+  const dateButtonSelected = (button) => {
+    if (button === "dateRange" && selectedButton == "dateRange") {
+      setSelectedButton("");
+    } else {
+      setSelectedButton(button);
+      var start = "";
+      var end = "";
+      if (button === "wtd") {
+        // get start of Week
+        end = moment().format("YYYY-MM-DD");
+        start = moment().startOf("week").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+      }
+
+      if (button === "mtd") {
+        // get start of Month
+        end = moment().format("YYYY-MM-DD");
+        start = moment().startOf("month").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+      }
+
+      if (button === "ytd") {
+        start = moment().startOf("year").format("YYYY-MM-DD");
+        end = moment().format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+      }
+    }
+  };
+
+  useEffect(() => {
+    getLeadCreationStats(1, perPage);
+  }, [startDate, endDate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleDateRangeSelect = (selectedDates) => {
+    if (selectedDates && selectedDates.from && selectedDates.to) {
+      setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
+      setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
+      setDate(selectedDates);
+      // getIndividualLeadEfficiency();
+    }
+  };
 
   const columns = [
     {
       name: "Realtor",
-      selector: (row) => row.agentName,
+      selector: (row) => row.firstName + " " + row.lastName,
     },
     {
       name: "All Leads",
@@ -187,7 +264,12 @@ const LeadCreationStats = () => {
       <p className="py-3 uppercase">Lead Creation Stats</p>
       <hr />
       <div className="flex justify-between mt-3 items-center">
-        <div className="flex space-x-3 items-center">
+        <div>
+          <p className="text-sm text-gray-500">
+            Showing data from {startDate} to {endDate}
+          </p>
+        </div>
+        {/* <div className="flex space-x-3 items-center">
           <div className="flex space-x-2 items-center">
             <label htmlFor="From">From</label>
             <input
@@ -220,9 +302,94 @@ const LeadCreationStats = () => {
           >
             <IoIosSearch />
           </div>
-        </div>
+        </div> */}
         <div className="flex space-x-3 items-center">
-          <button
+          <Input
+            type="text"
+            placeholder="Search by name"
+            value={searchTerm}
+            onChange={handleChange}
+          />
+          <Button
+            className={`${
+              selectedButton == "dateRange" ? "bg-blue-500" : "bg-black"
+            }`}
+            onClick={() => {
+              dateButtonSelected("dateRange");
+            }}
+          >
+            {selectedButton == "dateRange" ? "Hide" : "Show"} Date Range
+          </Button>
+          {selectedButton !== "dateRange" && (
+            <>
+              <Button
+                className={`${
+                  selectedButton == "mtd" ? "bg-blue-500" : "bg-black"
+                }`}
+                onClick={() => dateButtonSelected("mtd")}
+              >
+                MTD
+              </Button>
+              <Button
+                className={`${
+                  selectedButton == "wtd" ? "bg-blue-500" : "bg-black"
+                }`}
+                onClick={() => dateButtonSelected("wtd")}
+              >
+                WTD
+              </Button>
+              <Button
+                className={`${
+                  selectedButton == "ytd" ? "bg-blue-500" : "bg-black"
+                }`}
+                onClick={() => dateButtonSelected("ytd")}
+              >
+                YTD
+              </Button>
+            </>
+          )}
+          {selectedButton == "dateRange" && (
+            <div className={cn("grid gap-2", "")}>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="date"
+                    variant={"outline"}
+                    className={cn(
+                      "w-[300px] justify-start text-left font-normal",
+                      !date && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {date?.from ? (
+                      date.to ? (
+                        <>
+                          {format(date.from, "LLL dd, y")} -{" "}
+                          {format(date.to, "LLL dd, y")}
+                        </>
+                      ) : (
+                        format(date.from, "LLL dd, y")
+                      )
+                    ) : (
+                      <span>Pick a date</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    initialFocus
+                    mode="range"
+                    defaultMonth={date?.from}
+                    selected={date}
+                    onSelect={handleDateRangeSelect}
+                    numberOfMonths={2}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          )}
+
+          {/* <button
             type="button"
             className={`border border-blue-600 ${
               currentFilter === "mtd" ? "bg-green-500 text-white" : ""
@@ -248,7 +415,7 @@ const LeadCreationStats = () => {
             onClick={yearToDate}
           >
             YTD
-          </button>
+          </button> */}
         </div>
       </div>
       <div className="grid justify-items-end p-2">

@@ -285,7 +285,7 @@ const IndividualLeadEfficiency = () => {
             pagination
             //   paginationServer
             //   paginationTotalRows={totalRows}
-            //   paginationPerPage={perPage}
+            paginationPerPage={25}
             //   onChangeRowsPerPage={handlePerRowsChange}
             //   onChangePage={handlePageChange}
             fixedHeader
