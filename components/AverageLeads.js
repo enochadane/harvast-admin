@@ -3,9 +3,9 @@ import DataTable from "react-data-table-component";
 import { useRecoilState } from "recoil";
 import axios from "axios";
 import LoadingComponent from "./LoadingComponent";
-import { IoIosSearch } from "react-icons/io";
 import moment from "moment";
 import { environment, jwtToken, loggedInState } from "@/recoil_state";
+import { Input } from "@/components/ui/input";
 
 const AverageLeads = () => {
   const [perPage, setPerPage] = useState(20);
@@ -23,6 +23,7 @@ const AverageLeads = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentFilter, setCurrentFilter] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const averageLeadsUrl =
     env === "dev"
@@ -30,10 +31,11 @@ const AverageLeads = () => {
       : "https://app.prod-api.qanvass.net/prod/performanceMetrics/averageLeads";
 
   const getAverageLeadsStats = async (page, size = perPage) => {
+    setLoading(true);
     await axios
       .get(
         averageLeadsUrl +
-          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}`,
+          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}&agentName=${searchTerm}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -79,6 +81,19 @@ const AverageLeads = () => {
       setPerPage(newPerPage);
     }
   };
+  const handleChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      // Call your search function here with the searchTerm
+      console.log("Search term:", searchTerm);
+      getAverageLeadsStats(1, perPage);
+    }, 500); // Adjust the delay as needed (e.g., 300 milliseconds)
+
+    return () => clearTimeout(delayDebounceFn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
   const columns = [
     {
       name: "Realtor",
@@ -86,11 +101,13 @@ const AverageLeads = () => {
     },
     {
       name: "Per Week",
-      selector: (row) => row.averageLeadsPerWeek.toFixed(1),
+      selector: (row) =>
+        row.averageLeadsPerWeek ? row.averageLeadsPerWeek.toFixed(1) : 0,
     },
     {
       name: "Per Month",
-      selector: (row) => row.averageLeadsPerMonth.toFixed(1),
+      selector: (row) =>
+        row.averageLeadsPerMonth ? row.averageLeadsPerMonth.toFixed(1) : 0,
     },
     {
       name: "Per Year",
@@ -159,6 +176,12 @@ const AverageLeads = () => {
         </div>
       </div> */}
       <div className="grid justify-items-end p-2">
+        <Input
+          type="text"
+          placeholder="Search by name"
+          value={searchTerm}
+          onChange={handleChange}
+        />
         {/* <input
               type="text"
               className="focus:outline-none border border-purple-500 p-2 rounded-md w-52"

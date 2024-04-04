@@ -8,9 +8,11 @@ import { IoIosSearch } from "react-icons/io";
 import { FaFilter } from "react-icons/fa";
 import { IoFilterCircleSharp } from "react-icons/io5";
 import moment from "moment";
+import { Input } from "@/components/ui/input";
+import { Button } from "./ui/button";
 
 const DoorKnockingFrequency = () => {
-  const [perPage, setPerPage] = useState(20);
+  const [perPage, setPerPage] = useState(25);
   const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
   const [loading, setLoading] = useState(true);
   const [env, setEnv] = useRecoilState(environment);
@@ -25,6 +27,7 @@ const DoorKnockingFrequency = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentFilter, setCurrentFilter] = useState("week");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const doorKnockingFrequencyUrl =
     env === "dev"
@@ -32,10 +35,11 @@ const DoorKnockingFrequency = () => {
       : "https://app.prod-api.qanvass.net/prod/performanceMetrics/doorKnockingFrequency";
 
   const getDoorKnockingStats = async (page, size = perPage) => {
+    setLoading(true);
     await axios
       .get(
         doorKnockingFrequencyUrl +
-          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}&period=${currentFilter}`,
+          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}&period=${currentFilter}&agentName=${searchTerm}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -115,6 +119,21 @@ const DoorKnockingFrequency = () => {
     getDoorKnockingStats(currentPage, perPage);
   };
 
+  const handleChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      // Call your search function here with the searchTerm
+      console.log("Search term:", searchTerm);
+      getDoorKnockingStats(1, perPage);
+    }, 500); // Adjust the delay as needed (e.g., 300 milliseconds)
+
+    return () => clearTimeout(delayDebounceFn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
+
   return (
     <div className="flex flex-col bg-white p-6 rounded-md">
       <p className="py-3 uppercase">Door Knocking Frequency</p>
@@ -155,7 +174,29 @@ const DoorKnockingFrequency = () => {
           </div>
         </div>
         <div className="flex space-x-3 items-center">
-          <button
+          <Input
+            type="text"
+            placeholder="Search by name"
+            value={searchTerm}
+            onChange={handleChange}
+          />
+          <Button
+            className={`${
+              currentFilter == "week" ? "bg-blue-500" : "bg-black"
+            }`}
+            onClick={perWeekFilter}
+          >
+            Per Week
+          </Button>
+          <Button
+            className={`${
+              currentFilter == "month" ? "bg-blue-500" : "bg-black"
+            }`}
+            onClick={perMonthFilter}
+          >
+            Per Month
+          </Button>
+          {/* <button
             type="button"
             className={`border border-blue-600 ${
               currentFilter === "week" ? "bg-green-500 text-white" : ""
@@ -163,8 +204,8 @@ const DoorKnockingFrequency = () => {
             onClick={perWeekFilter}
           >
             Per Week
-          </button>
-          <button
+          </button> */}
+          {/* <button
             type="button"
             className={`border border-blue-600 ${
               currentFilter === "month" ? "bg-green-500 text-white" : ""
@@ -172,7 +213,7 @@ const DoorKnockingFrequency = () => {
             onClick={perMonthFilter}
           >
             Per Month
-          </button>
+          </button> */}
         </div>
       </div>
       <div className="grid justify-items-end p-2">
