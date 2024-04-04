@@ -146,6 +146,17 @@ const CollectiveLeadEfficiency = () => {
         setEndDate(end);
         triggerDataRefresh();
       }
+
+      if (button === "lastYear") {
+        start = moment()
+          .subtract(1, "year")
+          .startOf("year")
+          .format("YYYY-MM-DD");
+        end = moment().subtract(1, "year").endOf("year").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+        triggerDataRefresh();
+      }
     }
   };
 
@@ -211,6 +222,14 @@ const CollectiveLeadEfficiency = () => {
                   onClick={() => dateButtonSelected("ytd")}
                 >
                   YTD
+                </Button>
+                <Button
+                  className={`${
+                    selectedButton == "lastYear" ? "bg-blue-500" : "bg-black"
+                  }`}
+                  onClick={() => dateButtonSelected("lastYear")}
+                >
+                  Last Year
                 </Button>
               </>
             )}

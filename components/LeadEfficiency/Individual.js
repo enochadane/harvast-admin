@@ -126,6 +126,7 @@ const IndividualLeadEfficiency = () => {
         setStartDate(start);
         setEndDate(end);
         await getIndividualLeadEfficiency(currentPage, perPage);
+        return;
       }
 
       if (button === "wtd") {
@@ -135,6 +136,7 @@ const IndividualLeadEfficiency = () => {
         setStartDate(start);
         setEndDate(end);
         await getIndividualLeadEfficiency(currentPage, perPage);
+        return;
       }
 
       if (button === "mtd") {
@@ -144,6 +146,7 @@ const IndividualLeadEfficiency = () => {
         setStartDate(start);
         setEndDate(end);
         await getIndividualLeadEfficiency(currentPage, perPage);
+        return;
       }
 
       if (button === "ytd") {
@@ -152,6 +155,19 @@ const IndividualLeadEfficiency = () => {
         setStartDate(start);
         setEndDate(end);
         await getIndividualLeadEfficiency(currentPage, perPage);
+        return;
+      }
+
+      if (button === "lastYear") {
+        start = moment()
+          .subtract(1, "year")
+          .startOf("year")
+          .format("YYYY-MM-DD");
+        end = moment().subtract(1, "year").endOf("year").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+        await getIndividualLeadEfficiency(currentPage, perPage);
+        return;
       }
     }
   };
@@ -270,6 +286,14 @@ const IndividualLeadEfficiency = () => {
                   onClick={() => dateButtonSelected("ytd")}
                 >
                   YTD
+                </Button>
+                <Button
+                  className={`${
+                    selectedButton == "lastYear" ? "bg-blue-500" : "bg-black"
+                  }`}
+                  onClick={() => dateButtonSelected("lastYear")}
+                >
+                  Last Year
                 </Button>
               </>
             )}
