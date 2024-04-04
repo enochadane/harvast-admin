@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+/* eslint-disable react-hooks/exhaustive-deps */
+import React, { use, useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import DataTable from "react-data-table-component";
 import { useRecoilState } from "recoil";
@@ -13,7 +14,7 @@ import {
 import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { addDays, format } from "date-fns";
+import { addDays, format, set } from "date-fns";
 import LoadingComponent from "../LoadingComponent";
 import { Input } from "@/components/ui/input";
 
@@ -39,16 +40,30 @@ const IndividualLeadEfficiency = () => {
   });
   const [loading, setLoading] = useState(true);
   const [dataSet, setDataSet] = useState([]);
-  const [perPage, setPerPage] = useState(100);
+  const [perPage, setPerPage] = useState(25);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedButton, setSelectedButton] = useState("allTime");
+  const [sortOrder, setSortOrder] = useState("DESC");
+  const [sortField, setSortField] = useState("allLeads");
+  const [totalPages, setTotalPages] = useState(0);
 
-  const getIndividualLeadEfficiency = async () => {
+  const [shouldHandleSort, setShouldHandleSort] = useState(false);
+  const [shouldHandlePerPageChange, setShouldHandlePerPageChange] =
+    useState(false);
+  const [shouldHandlePageChange, setShouldHandlePageChange] = useState(false);
+
+  const getIndividualLeadEfficiency = async (
+    page,
+    size = perPage,
+    sortField = "allLeads",
+    sortOrder = "DESC"
+  ) => {
     setLoading(true);
+
     await axios
       .get(
         individualLeadConversionUrl +
-          `?startDate=${startDate}&endDate=${endDate}&page=${currentPage}&pageSize=${perPage}&agentName=${searchTerm}`,
+          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}&agentName=${searchTerm}&sortField=${sortField}&sortOrder=${sortOrder}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -58,7 +73,7 @@ const IndividualLeadEfficiency = () => {
       .then(({ data }) => {
         console.log(data);
         setDataSet(data.individualLeadEfficiencyData);
-
+        setTotalPages(data.totalPages);
         setLoading(false);
       })
       .catch((err) => {
@@ -67,34 +82,32 @@ const IndividualLeadEfficiency = () => {
   };
 
   useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
+    const delayDebounceFn = setTimeout(async () => {
       // Call your search function here with the searchTerm
       console.log("Search term:", searchTerm);
-      getIndividualLeadEfficiency();
+      if (searchTerm.length > 2) {
+        await getIndividualLeadEfficiency(currentPage, perPage);
+      }
     }, 500); // Adjust the delay as needed (e.g., 300 milliseconds)
 
     return () => clearTimeout(delayDebounceFn);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm]);
 
-  useEffect(() => {
-    getIndividualLeadEfficiency();
-  }, []);
-
   const handleChange = (e) => {
     setSearchTerm(e.target.value);
   };
 
-  const handleDateRangeSelect = (selectedDates) => {
+  const handleDateRangeSelect = async (selectedDates) => {
     if (selectedDates && selectedDates.from && selectedDates.to) {
       setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
       setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
       setDate(selectedDates);
-      getIndividualLeadEfficiency();
+      await getIndividualLeadEfficiency(currentPage, perPage);
     }
   };
 
-  const dateButtonSelected = (button) => {
+  const dateButtonSelected = async (button) => {
     if (button === "dateRange" && selectedButton == "dateRange") {
       setSelectedButton("");
     } else {
@@ -112,7 +125,7 @@ const IndividualLeadEfficiency = () => {
         // use the above values
         setStartDate(start);
         setEndDate(end);
-        triggerDataRefresh();
+        await getIndividualLeadEfficiency(currentPage, perPage);
       }
 
       if (button === "wtd") {
@@ -121,7 +134,7 @@ const IndividualLeadEfficiency = () => {
         start = moment().startOf("week").format("YYYY-MM-DD");
         setStartDate(start);
         setEndDate(end);
-        triggerDataRefresh();
+        await getIndividualLeadEfficiency(currentPage, perPage);
       }
 
       if (button === "mtd") {
@@ -130,7 +143,7 @@ const IndividualLeadEfficiency = () => {
         start = moment().startOf("month").format("YYYY-MM-DD");
         setStartDate(start);
         setEndDate(end);
-        triggerDataRefresh();
+        await getIndividualLeadEfficiency(currentPage, perPage);
       }
 
       if (button === "ytd") {
@@ -138,14 +151,42 @@ const IndividualLeadEfficiency = () => {
         end = moment().format("YYYY-MM-DD");
         setStartDate(start);
         setEndDate(end);
-        triggerDataRefresh();
+        await getIndividualLeadEfficiency(currentPage, perPage);
       }
     }
   };
 
-  const triggerDataRefresh = () => {
-    getIndividualLeadEfficiency();
+  const handleSort = (column, sortDirection) => {
+    if (shouldHandleSort) {
+      console.log(column, sortDirection);
+    }
   };
+
+  const handlePerRowsChange = async (newPerPage, page) => {
+    if (shouldHandlePerPageChange) {
+      console.log("per page is", newPerPage);
+      console.log(newPerPage, page);
+
+      setPerPage(newPerPage);
+    }
+  };
+  const handlePageChange = (page) => {
+    console.log("parsed page is", page);
+    console.log("current page is", page);
+    if (page !== currentPage) {
+      console.log("page is", page);
+      setCurrentPage(page);
+      getIndividualLeadEfficiency(page, perPage);
+    }
+  };
+
+  useEffect(() => {
+    console.log("useEffect");
+    async function fetchData() {
+      const response = await getIndividualLeadEfficiency(currentPage, perPage);
+    }
+    fetchData();
+  }, []);
 
   const columns = [
     {
@@ -280,14 +321,32 @@ const IndividualLeadEfficiency = () => {
           <LoadingComponent />
         ) : (
           <DataTable
-            columns={columns}
+            // columns={columns}
+            columns={columns.map((column) => ({
+              ...column,
+              sortable: true,
+            }))}
             data={dataSet}
+            sortServer={true}
             pagination
-            //   paginationServer
-            //   paginationTotalRows={totalRows}
-            paginationPerPage={25}
-            //   onChangeRowsPerPage={handlePerRowsChange}
-            //   onChangePage={handlePageChange}
+            // onSort={handleSort}
+            paginationServer
+            paginationTotalRows={totalPages}
+            paginationPerPage={perPage}
+            paginationRowsPerPageOptions={[25, 50, 100, 200]}
+            // onChangeRowsPerPage={handlePerRowsChange}
+            // onChangePage={handlePageChange}
+            onSort={(column, sortDirection) => {
+              setShouldHandleSort(true);
+              handleSort(column, sortDirection);
+              setShouldHandleSort(false);
+            }}
+            onChangeRowsPerPage={(newPerPage, page) => {
+              handlePerRowsChange(newPerPage, page);
+            }}
+            onChangePage={(page) => {
+              handlePageChange(page);
+            }}
             fixedHeader
             className="h-full"
           />
