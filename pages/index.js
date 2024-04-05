@@ -1,88 +1,92 @@
-import Head from 'next/head'
-import Image from 'next/image'
-import { loggedInState,jwtToken, environment } from '../recoil_state'
-import { useRecoilState } from 'recoil';
-import axios from 'axios';
-import { useEffect, useState } from 'react';
-import LoadingComponent from '@/components/LoadingComponent';
-import { RiEyeFill,RiEyeOffFill} from 'react-icons/ri';
+import Head from "next/head";
+import Image from "next/image";
+import { loggedInState, jwtToken, environment } from "../recoil_state";
+import { useRecoilState } from "recoil";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import LoadingComponent from "@/components/LoadingComponent";
+import { RiEyeFill, RiEyeOffFill } from "react-icons/ri";
 
 export default function Home() {
   // const  setLoggedIn = us(loggedInState);
-  
+
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
   const [loggedInValue, setLoggedInValue] = useRecoilState(loggedInState);
   const [jwtTokenValue, setJwtTokenValue] = useRecoilState(jwtToken);
   const [environmentValue, setEnvironmentValue] = useRecoilState(environment);
-  
-  const [ showPassword, setShowPassword ] = useState(false);
 
-  const loginUrl = environmentValue === 'dev' ?  "https://app.dev-api.qanvass.net/dev/login" : "https://app.prod-api.qanvass.net/prod/login";
+  const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(()=>{
-    console.log("here logged in value")
-    console.log(loggedInValue)
+  const loginUrl =
+    environmentValue === "dev"
+      ? "https://app.dev-api.qanvass.net/dev/login"
+      : "https://app.prod-api.qanvass.net/prod/login";
+
+  useEffect(() => {
+    console.log("here logged in value");
+    console.log(loggedInValue);
     // console.log(jwtTokenValue)
-    if(loggedInValue){
-      window.location.href = '/dashboard';
+    if (loggedInValue) {
+      window.location.href = "/dashboard";
     }
-  },[loggedInValue])
+  }, [loggedInValue]);
 
-  const  loginUser= async()=>{
-    console.log("Login User")
+  const loginUser = async () => {
+    console.log("Login User");
     setErrorMessage("");
-    let email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    
+    let email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
 
     // temporary validation
-    if(email.trim() === '' || password.trim() === ''){
-      alert('Please fill in all fields');
+    if (email.trim() === "" || password.trim() === "") {
+      alert("Please fill in all fields");
       return;
     }
-    
 
-    
-    if(email !== '+254727535399' && email.trim() != '+19056261634'){
+    if (
+      email !== "+254727535399" &&
+      email.trim() != "+19056261634" &&
+      email !== "+254702216656"
+    ) {
       setErrorMessage("You are not allowed to access the platform");
       return;
     }
 
-    
-
     setLoading(true);
-    await axios.post(loginUrl,{
-      email: email,
-      password: password
-    }).then(({data})=>{
-          console.log(data)
-   
+    await axios
+      .post(loginUrl, {
+        email: email,
+        password: password,
+      })
+      .then(({ data }) => {
+        console.log(data);
+
         setJwtTokenValue(data.message.idToken.jwtToken);
-            // setLoggedIn(true);
+        // setLoggedIn(true);
         setLoggedInValue(true);
         // redirect to /dashboard page
-        window.location.href = '/dashboard';
-          
-          setLoading(false);
-      }).catch((err)=>{
-        console.log("here2")
-          console.log(err);
-          console.log("here");
-          console.log(err.request.status);
+        window.location.href = "/dashboard";
 
-          if(err.request.status == '401'){
-            setErrorMessage("Invalid credentials");
-          }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.log("here2");
+        console.log(err);
+        console.log("here");
+        console.log(err.request.status);
 
-          setLoading(false);
+        if (err.request.status == "401") {
+          setErrorMessage("Invalid credentials");
+        }
+
+        setLoading(false);
       });
-  }
+  };
 
-  
-
-  return (
-    loggedInValue ? <></> :
+  return loggedInValue ? (
+    <></>
+  ) : (
     <>
       <Head>
         <title>Harvast | Login</title>
@@ -91,69 +95,125 @@ export default function Home() {
         {/* <link rel="icon" href="/favicon.ico" /> */}
       </Head>
       <main className="">
-      <div className="mx-auto md:h-screen flex flex-col justify-center items-center px-6 pt-8 pt:mt-0">
-    <a href="" className="text-2xl font-semibold flex justify-center items-center mb-8 lg:mb-10">
-        {/* <img src="/images/logo.svg" className="h-10 mr-4" alt="Windster Logo"> */}
-        <span className="self-center text-2xl font-bold whitespace-nowrap">Harvast</span>
-         { environmentValue === 'dev' ? <p className='text-blue'> &nbsp;-INT</p>: ''} 
-    </a>
-  
-    <div className="bg-white shadow rounded-lg md:mt-0 w-full sm:max-w-screen-sm xl:p-0">
-        <div className="p-6 sm:p-8 lg:p-16 space-y-8">
-          {
-            errorMessage != '' && (
-              <div className="p-2 bg-red-500 text-center">
-                <h2 className="text-md font-bold text-white">
-                  {errorMessage}
-                </h2>
-              </div>
-            )
-          }
-            <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">
-                Sign in 
-            </h2>
-            <form className="mt-8 space-y-6" action="#">
+        <div className="mx-auto md:h-screen flex flex-col justify-center items-center px-6 pt-8 pt:mt-0">
+          <a
+            href=""
+            className="text-2xl font-semibold flex justify-center items-center mb-8 lg:mb-10"
+          >
+            {/* <img src="/images/logo.svg" className="h-10 mr-4" alt="Windster Logo"> */}
+            <span className="self-center text-2xl font-bold whitespace-nowrap">
+              Harvast
+            </span>
+            {environmentValue === "dev" ? (
+              <p className="text-blue"> &nbsp;-INT</p>
+            ) : (
+              ""
+            )}
+          </a>
+
+          <div className="bg-white shadow rounded-lg md:mt-0 w-full sm:max-w-screen-sm xl:p-0">
+            <div className="p-6 sm:p-8 lg:p-16 space-y-8">
+              {errorMessage != "" && (
+                <div className="p-2 bg-red-500 text-center">
+                  <h2 className="text-md font-bold text-white">
+                    {errorMessage}
+                  </h2>
+                </div>
+              )}
+              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">
+                Sign in
+              </h2>
+              <form className="mt-8 space-y-6" action="#">
                 <div>
-                    <label htmlFor="email" className="text-sm font-medium text-gray-900 block mb-2">Your Phone Number</label>
-                    <input type="text" name="email" id="email" className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-cyan-600 focus:border-cyan-600 block w-full p-2.5" placeholder="" required />
+                  <label
+                    htmlFor="email"
+                    className="text-sm font-medium text-gray-900 block mb-2"
+                  >
+                    Your Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    name="email"
+                    id="email"
+                    className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-cyan-600 focus:border-cyan-600 block w-full p-2.5"
+                    placeholder=""
+                    required
+                  />
                 </div>
                 <div>
-                    <label htmlFor="password" className="text-sm font-medium text-gray-900 block mb-2">Your Password</label>
-                    <div className='flex items-center bg-gray-50 border border-gray-300 rounded-lg p-2.5'>
-                      <input type={ showPassword ? 'text' : 'password'} name="password" id="password" placeholder="••••••••" className="flex-1  text-gray-900 sm:text-sm  focus:outline-none block w-full bg-transparent" required />
-                      {
-                        showPassword ? <RiEyeFill  className="text-2xl text-gray-600" onClick={() => setShowPassword(!showPassword)} />
-                        : <RiEyeOffFill  className="text-2xl text-gray-600" onClick={() => setShowPassword(!showPassword)} />
-                      }
-                    </div>
-                  
+                  <label
+                    htmlFor="password"
+                    className="text-sm font-medium text-gray-900 block mb-2"
+                  >
+                    Your Password
+                  </label>
+                  <div className="flex items-center bg-gray-50 border border-gray-300 rounded-lg p-2.5">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      id="password"
+                      placeholder="••••••••"
+                      className="flex-1  text-gray-900 sm:text-sm  focus:outline-none block w-full bg-transparent"
+                      required
+                    />
+                    {showPassword ? (
+                      <RiEyeFill
+                        className="text-2xl text-gray-600"
+                        onClick={() => setShowPassword(!showPassword)}
+                      />
+                    ) : (
+                      <RiEyeOffFill
+                        className="text-2xl text-gray-600"
+                        onClick={() => setShowPassword(!showPassword)}
+                      />
+                    )}
+                  </div>
                 </div>
                 <div className="flex items-start">
-                    <div className="flex items-center h-5">
-                      <input id="remember" aria-describedby="remember" name="remember" type="checkbox" className="bg-gray-50 border-gray-300 focus:ring-3 focus:ring-cyan-200 h-4 w-4 rounded" required />
-                      
-                    </div>
+                  <div className="flex items-center h-5">
+                    <input
+                      id="remember"
+                      aria-describedby="remember"
+                      name="remember"
+                      type="checkbox"
+                      className="bg-gray-50 border-gray-300 focus:ring-3 focus:ring-cyan-200 h-4 w-4 rounded"
+                      required
+                    />
+                  </div>
 
-                    <div className="text-sm ml-3">
-                     <label htmlFor="remember" className="font-medium text-gray-900">Remember me</label>
-                    </div>
+                  <div className="text-sm ml-3">
+                    <label
+                      htmlFor="remember"
+                      className="font-medium text-gray-900"
+                    >
+                      Remember me
+                    </label>
+                  </div>
 
-                    <a href="#" className="text-sm text-teal-500 hover:underline ml-auto">Lost Password?</a>
+                  <a
+                    href="#"
+                    className="text-sm text-teal-500 hover:underline ml-auto"
+                  >
+                    Lost Password?
+                  </a>
                 </div>
 
-                {
-                  loading ?   <LoadingComponent/>:
-                    <button type="button" className="text-white bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:ring-cyan-200 font-medium rounded-lg text-base px-5 py-3 w-full sm:w-auto text-center" onClick={()=>loginUser() }>
+                {loading ? (
+                  <LoadingComponent />
+                ) : (
+                  <button
+                    type="button"
+                    className="text-white bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:ring-cyan-200 font-medium rounded-lg text-base px-5 py-3 w-full sm:w-auto text-center"
+                    onClick={() => loginUser()}
+                  >
                     Login
                   </button>
-                }
-               
-               
-            </form>
+                )}
+              </form>
+            </div>
+          </div>
         </div>
-    </div>
-</div>
       </main>
     </>
-  )
+  );
 }
