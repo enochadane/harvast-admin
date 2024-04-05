@@ -167,7 +167,7 @@ const DoorKnockingFrequency = () => {
             />
           </div>
           <div
-            className="bg-slate-200 flex items-center rounded-full cursor-pointer "
+            className="bg-slate-200 flex items-center p-2 rounded-full cursor-pointer "
             onClick={handleDateFilter}
           >
             <IoFilterCircleSharp className="text-2xl" />
