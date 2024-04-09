@@ -120,15 +120,18 @@ const Individual = () => {
     },
     {
       name: "Hot ",
-      selector: (row) => row.hot_leads,
+      selector: (row) =>
+        ((row.hot_leads / row.all_leads) * 100).toFixed(1) + "%",
     },
     {
       name: "Warm ",
-      selector: (row) => row.warm_leads,
+      selector: (row) =>
+        ((row.warm_leads / row.all_leads) * 100).toFixed(1) + "%",
     },
     {
       name: "Cold ",
-      selector: (row) => row.cold_leads,
+      selector: (row) =>
+        ((row.cold_leads / row.all_leads) * 100).toFixed(1) + "%",
     },
     {
       name: "Total ",
