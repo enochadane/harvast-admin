@@ -171,15 +171,18 @@ const LeadCreationStats = () => {
     },
     {
       name: "Hot Leads",
-      selector: (row) => row.hotLeads,
+      selector: (row) =>
+        ((row.hotLeads / row.allLeads) * 100).toFixed(0) + " %",
     },
     {
       name: "Warm Leads",
-      selector: (row) => row.warmLeads,
+      selector: (row) =>
+        ((row.warmLeads / row.allLeads) * 100).toFixed(0) + " %",
     },
     {
       name: "Cold Leads",
-      selector: (row) => row.coldLeads,
+      selector: (row) =>
+        ((row.coldLeads / row.allLeads) * 100).toFixed(0) + " %",
     },
   ];
   const handlePageChange = (page) => {
