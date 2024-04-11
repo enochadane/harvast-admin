@@ -135,6 +135,20 @@ const CollectiveConversionRate = () => {
         return ((coldLeads / totalLeads) * 100).toFixed(0) + " %"; // Calculate and round to 2 decimal places
       },
     },
+    {
+      name: "All",
+      selector: (row) => {
+        if (!row.conversionRate || row.conversionRate.length === 0) {
+          return 0; // Handle undefined or empty conversionRate array
+        }
+        const warmLeads = parseInt(row.conversionRate[0].WarmLeads);
+        const hotLeads = parseInt(row.conversionRate[0].HotLeads);
+        const coldLeads = parseInt(row.conversionRate[0].ColdLeads);
+        const totalLeads = warmLeads + hotLeads + coldLeads;
+
+        return totalLeads;
+      },
+    },
   ];
 
   // {

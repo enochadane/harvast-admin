@@ -48,7 +48,7 @@ const DoorKnockingFrequency = () => {
       )
       .then(({ data }) => {
         console.log(data);
-        setDatasets(data.realtorDoorsKnocked);
+        setDatasets(data.doorsKnocked);
         setTotalPages(data.totalPages);
         setTotalRows(data.totalAgents);
         setLoading(false);
@@ -72,7 +72,15 @@ const DoorKnockingFrequency = () => {
     },
     {
       name: "Doors Knocked",
-      selector: (row) => row.doorsKnocked,
+      selector: (row) =>
+        ((row.doorsKnocked / row.totalLeads[0].totalLeads) * 100).toFixed(0) +
+        "%",
+    },
+
+    {
+      name: "Total Leads",
+      selector: (row) =>
+        row.totalLeads[0].totalLeads ? row.totalLeads[0].totalLeads : 0,
     },
   ];
 

@@ -37,7 +37,7 @@ function PerformanceMetrics() {
           <Tabs>
             <TabList>
               <Tab>Lead Efficiency</Tab>
-              <Tab>Lead Creation Stats</Tab>
+              <Tab>Lead Generation Stats</Tab>
               <Tab>Collective Conversion Rate</Tab>
               <Tab>Door Knocking Frequency</Tab>
               <Tab>Average Leads</Tab>

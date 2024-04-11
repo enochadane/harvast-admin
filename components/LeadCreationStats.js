@@ -274,7 +274,7 @@ const LeadCreationStats = () => {
 
   return (
     <div className="flex flex-col bg-white p-6 rounded-md">
-      <p className="py-3 uppercase">Lead Creation Stats</p>
+      <p className="py-3 uppercase">Lead Generation Stats</p>
       <hr />
       <div className="flex justify-between mt-3 items-center">
         <div>
