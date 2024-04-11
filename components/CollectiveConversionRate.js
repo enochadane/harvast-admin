@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
 import { environment, jwtToken, loggedInState } from "@/recoil_state";
-import { useRecoilState } from "recoil";
+import { selector, useRecoilState } from "recoil";
 import axios from "axios";
 import LoadingComponent from "./LoadingComponent";
 import { IoIosSearch } from "react-icons/io";
@@ -71,11 +71,76 @@ const CollectiveConversionRate = () => {
       name: "Realtor",
       selector: (row) => row.firstName + " " + row.lastName,
     },
+
+    // {
+    //   name: "Warm",
+    //   selector: (row) =>
+    //     (row.conversionRate[0].WarmLeads /
+    //       (row.conversionRate[0].HotLeads +
+    //         row.conversionRate[0].WarmLeads +
+    //         row.conversionRate[0].ColdLeads)) *
+    //     100,
+    // },
     {
-      name: "Conversions",
-      selector: (row) => row.locationCount,
+      name: "Hot",
+      selector: (row) => {
+        if (!row.conversionRate || row.conversionRate.length === 0) {
+          return 0; // Handle undefined or empty conversionRate array
+        }
+        const warmLeads = parseInt(row.conversionRate[0].WarmLeads);
+        const hotLeads = parseInt(row.conversionRate[0].HotLeads);
+        const coldLeads = parseInt(row.conversionRate[0].ColdLeads);
+        const totalLeads = warmLeads + hotLeads + coldLeads;
+
+        if (totalLeads === 0) {
+          return 0; // Handle division by zero
+        }
+
+        return ((hotLeads / totalLeads) * 100).toFixed(0) + " %"; // Calculate and round to 2 decimal places
+      },
+    },
+    {
+      name: "Warm",
+      selector: (row) => {
+        if (!row.conversionRate || row.conversionRate.length === 0) {
+          return 0; // Handle undefined or empty conversionRate array
+        }
+        const warmLeads = parseInt(row.conversionRate[0].WarmLeads);
+        const hotLeads = parseInt(row.conversionRate[0].HotLeads);
+        const coldLeads = parseInt(row.conversionRate[0].ColdLeads);
+        const totalLeads = warmLeads + hotLeads + coldLeads;
+
+        if (totalLeads === 0) {
+          return 0; // Handle division by zero
+        }
+
+        return ((warmLeads / totalLeads) * 100).toFixed(0) + " %"; // Calculate and round to 2 decimal places
+      },
+    },
+    {
+      name: "Cold",
+      selector: (row) => {
+        if (!row.conversionRate || row.conversionRate.length === 0) {
+          return 0; // Handle undefined or empty conversionRate array
+        }
+        const warmLeads = parseInt(row.conversionRate[0].WarmLeads);
+        const hotLeads = parseInt(row.conversionRate[0].HotLeads);
+        const coldLeads = parseInt(row.conversionRate[0].ColdLeads);
+        const totalLeads = warmLeads + hotLeads + coldLeads;
+
+        if (totalLeads === 0) {
+          return 0; // Handle division by zero
+        }
+
+        return ((coldLeads / totalLeads) * 100).toFixed(0) + " %"; // Calculate and round to 2 decimal places
+      },
     },
   ];
+
+  // {
+  //   name: "Hot",
+  //   selector: (row) => JSON.stringify(row.conversionRate[0]["HotLeads"]),
+  // },
 
   const handleChange = (e) => {
     setSearchTerm(e.target.value);
