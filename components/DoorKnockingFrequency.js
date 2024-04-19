@@ -72,9 +72,7 @@ const DoorKnockingFrequency = () => {
     },
     {
       name: "Doors Knocked",
-      selector: (row) =>
-        ((row.doorsKnocked / row.totalLeads[0].totalLeads) * 100).toFixed(0) +
-        "%",
+      selector: (row) => row.doorsKnocked, //(( / row.totalLeads[0].totalLeads) * 100).toFixed(0) + "%",
     },
 
     {
