@@ -10,7 +10,15 @@ import { IoFilterCircleSharp } from "react-icons/io5";
 import moment from "moment";
 import { Input } from "@/components/ui/input";
 import { Button } from "./ui/button";
-
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
 const DoorKnockingFrequency = () => {
   const [perPage, setPerPage] = useState(25);
   const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
@@ -21,6 +29,10 @@ const DoorKnockingFrequency = () => {
   const [startDate, setStartDate] = useState(
     moment().startOf("week").format("YYYY-MM-DD")
   );
+  const [date, setDate] = useState({
+    from: moment().subtract(1, "months").startOf("month").format("YYYY-MM-DD"),
+    to: moment().format("YYYY-MM-DD"),
+  });
   const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
   const [totalRows, setTotalRows] = useState(0);
   const [dataSets, setDatasets] = useState([]);
@@ -113,6 +125,16 @@ const DoorKnockingFrequency = () => {
     getDoorKnockingStats(currentPage, perPage);
   };
 
+  const handleDateRangeSelect = (selectedDates) => {
+    if (selectedDates && selectedDates.from && selectedDates.to) {
+      setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
+      setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
+      setDate(selectedDates);
+
+      handleDateFilter();
+    }
+  };
+
   const perWeekFilter = () => {
     setCurrentFilter("week");
     setLoading(true);
@@ -145,7 +167,7 @@ const DoorKnockingFrequency = () => {
       <p className="py-3 uppercase">Door Knocking Frequency</p>
       <hr />
       <div className="flex justify-between mt-3">
-        <div className="flex space-x-3">
+        {/* <div className="flex space-x-3">
           <div className="flex space-x-2 items-center">
             <label htmlFor="From">From</label>
             <input
@@ -178,6 +200,44 @@ const DoorKnockingFrequency = () => {
           >
             <IoFilterCircleSharp className="text-2xl" />
           </div>
+        </div> */}
+        <div className={cn("grid gap-2", "")}>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                id="date"
+                variant={"outline"}
+                className={cn(
+                  "w-[300px] justify-start text-left font-normal",
+                  !date && "text-muted-foreground"
+                )}
+              >
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {date?.from ? (
+                  date.to ? (
+                    <>
+                      {format(date.from, "LLL dd, y")} -{" "}
+                      {format(date.to, "LLL dd, y")}
+                    </>
+                  ) : (
+                    format(date.from, "LLL dd, y")
+                  )
+                ) : (
+                  <span>Pick a date</span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                initialFocus
+                mode="range"
+                defaultMonth={date?.from}
+                selected={date}
+                onSelect={handleDateRangeSelect}
+                numberOfMonths={2}
+              />
+            </PopoverContent>
+          </Popover>
         </div>
         <div className="flex space-x-3 items-center">
           <Input
