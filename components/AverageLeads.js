@@ -98,34 +98,41 @@ const AverageLeads = () => {
     {
       name: "Realtor",
       selector: (row) => row.agentName,
+      sortable: true,
     },
     {
       name: "Per Week",
       selector: (row) =>
         row.averageLeadsPerWeek ? row.averageLeadsPerWeek.toFixed(1) : 0,
+      sortable: true,
     },
     {
       name: "Per Month",
       selector: (row) =>
         row.averageLeadsPerMonth ? row.averageLeadsPerMonth.toFixed(1) : 0,
+      sortable: true,
     },
     {
       name: "Per Year",
       selector: (row) =>
         row.averageLeadsPerYear ? row.averageLeadsPerYear.toFixed(1) : 0.0,
+      sortable: true,
     },
     {
       name: "Weeks Since Reg",
       selector: (row) => row.weeksSinceRegistration,
+      sortable: true,
     },
     {
       name: "Month Since Reg",
       selector: (row) => row.monthsSinceRegistration,
+      sortable: true,
     },
 
     {
       name: "Years Since Reg",
       selector: (row) => row.yearsSinceRegistration,
+      sortable: true,
     },
   ];
 
