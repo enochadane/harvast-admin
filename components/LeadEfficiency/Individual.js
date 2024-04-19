@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import LoadingComponent from "../LoadingComponent";
 import DataTable from "react-data-table-component";
 import moment from "moment";
-import { addDays } from "date-fns";
+import { addDays, format } from "date-fns";
 import axios from "axios";
 import { environment, jwtToken } from "@/recoil_state";
 import { useRecoilState } from "recoil";
@@ -38,6 +38,21 @@ const Individual = () => {
     from: new Date(),
     to: addDays(new Date(), 7),
   });
+
+  const handleDateRangeSelect = async (selectedDates) => {
+    if (selectedDates && selectedDates.from && selectedDates.to) {
+      setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
+      setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
+      setDate(selectedDates);
+      // getIndividualLeadEfficiency();
+      await getIndividualLeadEfficiency(
+        currentPage,
+        perPage,
+        startDate,
+        endDate
+      );
+    }
+  };
 
   const individualLeadConversionUrl =
     env === "dev"
