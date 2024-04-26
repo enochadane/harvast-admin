@@ -6,6 +6,16 @@ import LoadingComponent from "./LoadingComponent";
 import moment from "moment";
 import { environment, jwtToken, loggedInState } from "@/recoil_state";
 import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { format } from "date-fns";
 
 const AverageLeads = () => {
   const [perPage, setPerPage] = useState(20);
@@ -17,6 +27,10 @@ const AverageLeads = () => {
   const [startDate, setStartDate] = useState(
     moment().startOf("week").format("YYYY-MM-DD")
   );
+  const [date, setDate] = useState({
+    from: moment().subtract(1, "months").startOf("month").format("YYYY-MM-DD"),
+    to: moment().format("YYYY-MM-DD"),
+  });
   const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
   const [totalRows, setTotalRows] = useState(0);
   const [dataSets, setDatasets] = useState([]);
@@ -81,6 +95,17 @@ const AverageLeads = () => {
       setPerPage(newPerPage);
     }
   };
+
+  const handleDateRangeSelect = (selectedDates) => {
+    if (selectedDates && selectedDates.from && selectedDates.to) {
+      setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
+      setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
+      setDate(selectedDates);
+
+      getAverageLeadsStats(1, perPage);
+    }
+  };
+
   const handleChange = (e) => {
     setSearchTerm(e.target.value);
   };
@@ -101,37 +126,18 @@ const AverageLeads = () => {
       sortable: true,
     },
     {
-      name: "Per Week",
-      selector: (row) =>
-        row.averageLeadsPerWeek ? row.averageLeadsPerWeek.toFixed(1) : 0,
+      name: "Week To Date",
+      selector: (row) => (row.averageLeadsPerWeek ? row.leadsPerWeek : 0),
       sortable: true,
     },
     {
-      name: "Per Month",
-      selector: (row) =>
-        row.averageLeadsPerMonth ? row.averageLeadsPerMonth.toFixed(1) : 0,
+      name: "Month To Date",
+      selector: (row) => (row.averageLeadsPerMonth ? row.leadsPerMonth : 0),
       sortable: true,
     },
     {
-      name: "Per Year",
-      selector: (row) =>
-        row.averageLeadsPerYear ? row.averageLeadsPerYear.toFixed(1) : 0.0,
-      sortable: true,
-    },
-    {
-      name: "Weeks Since Reg",
-      selector: (row) => row.weeksSinceRegistration,
-      sortable: true,
-    },
-    {
-      name: "Month Since Reg",
-      selector: (row) => row.monthsSinceRegistration,
-      sortable: true,
-    },
-
-    {
-      name: "Years Since Reg",
-      selector: (row) => row.yearsSinceRegistration,
+      name: "Year To Date",
+      selector: (row) => (row.averageLeadsPerYear ? row.leadsPerYear : 0.0),
       sortable: true,
     },
   ];
@@ -182,20 +188,55 @@ const AverageLeads = () => {
           </button>
         </div>
       </div> */}
-      <div className="grid justify-items-end p-2">
-        <Input
-          type="text"
-          placeholder="Search by name"
-          value={searchTerm}
-          onChange={handleChange}
-        />
-        {/* <input
-              type="text"
-              className="focus:outline-none border border-purple-500 p-2 rounded-md w-52"
-              placeholder="Search (min characters 3)"
-              disabled={loading}
-              onChange={() => handleChange(event)}
-            /> */}
+      <div className="flex justify-between p-2">
+        <div>
+          <Input
+            type="text"
+            placeholder="Search by name"
+            value={searchTerm}
+            onChange={handleChange}
+          />
+        </div>
+        <div>
+          <div className={cn("grid gap-2", "")}>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  id="date"
+                  variant={"outline"}
+                  className={cn(
+                    "w-[300px] justify-start text-left font-normal",
+                    !date && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {date?.from ? (
+                    date.to ? (
+                      <>
+                        {format(date.from, "LLL dd, y")} -{" "}
+                        {format(date.to, "LLL dd, y")}
+                      </>
+                    ) : (
+                      format(date.from, "LLL dd, y")
+                    )
+                  ) : (
+                    <span>Pick a date</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={date?.from}
+                  selected={date}
+                  onSelect={handleDateRangeSelect}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
       </div>
       {loading ? (
         <LoadingComponent />
