@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from "react";
-import DataTable from "react-data-table-component";
-import { useRecoilState } from "recoil";
-import axios from "axios";
-import LoadingComponent from "./LoadingComponent";
-import moment from "moment";
-import { environment, jwtToken, loggedInState } from "@/recoil_state";
-import { Input } from "@/components/ui/input";
+import { Input } from "./ui/input";
 import {
   Popover,
   PopoverContent,
@@ -14,42 +8,58 @@ import {
 import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
+import LoadingComponent from "./LoadingComponent";
 import { Button } from "./ui/button";
+import DataTable from "react-data-table-component";
+import moment from "moment";
 import { format } from "date-fns";
+import { useRecoilState } from "recoil";
+import { environment, jwtToken, loggedInState } from "@/recoil_state";
+import axios from "axios";
 
 const AverageLeads = () => {
-  const [perPage, setPerPage] = useState(20);
-  const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
-  const [loading, setLoading] = useState(true);
-  const [env, setEnv] = useRecoilState(environment);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dataSets, setDatasets] = useState([]);
+  const [totalRows, setTotalRows] = useState(0);
+  const [perPage, setPerPage] = useState(25);
+  const [totalPages, setTotalPages] = useState(0);
+  const [selectedButton, setSelectedButton] = useState("");
   const [token, setToken] = useRecoilState(jwtToken);
+  const [env] = useRecoilState(environment);
+  const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
 
   const [startDate, setStartDate] = useState(
     moment().startOf("week").format("YYYY-MM-DD")
   );
+  const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
+
   const [date, setDate] = useState({
-    from: moment().subtract(1, "months").startOf("month").format("YYYY-MM-DD"),
+    from: moment().startOf("week").format("YYYY-MM-DD"),
     to: moment().format("YYYY-MM-DD"),
   });
-  const [endDate, setEndDate] = useState(moment().format("YYYY-MM-DD"));
-  const [totalRows, setTotalRows] = useState(0);
-  const [dataSets, setDatasets] = useState([]);
-  const [totalPages, setTotalPages] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [currentFilter, setCurrentFilter] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
+
+  const handleChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
 
   const averageLeadsUrl =
     env === "dev"
       ? "https://app.dev-api.qanvass.net/dev/performanceMetrics/averageLeads"
       : "https://app.prod-api.qanvass.net/prod/performanceMetrics/averageLeads";
 
-  const getAverageLeadsStats = async (page, size = perPage) => {
+  const getAverageLeadsStats = async (
+    page,
+    size = perPage,
+    start = startDate,
+    end = endDate
+  ) => {
     setLoading(true);
     await axios
       .get(
         averageLeadsUrl +
-          `?startDate=${startDate}&endDate=${endDate}&page=${page}&pageSize=${size}&agentName=${searchTerm}`,
+          `?startDate=${start}&endDate=${end}&page=${page}&pageSize=${size}&agentName=${searchTerm}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -65,25 +75,40 @@ const AverageLeads = () => {
       })
       .catch((err) => {
         console.log(err);
-        if (err.response.status === 401) {
+        if (err.response && err.response.status === 401) {
           alert("Session expired. Please login again");
 
           setIsLoggedIn(false);
           setToken("");
           window.location.href = "/";
         }
+        setLoading(false);
       });
   };
   useEffect(() => {
-    getAverageLeadsStats(1, 20);
+    getAverageLeadsStats(1, 25, startDate, endDate);
   }, []);
 
-  const handlePageChange = (page) => {
-    console.log("handle page change");
-    if (page !== currentPage) {
-      setLoading(true);
-      getAverageLeadsStats(page, perPage);
-      setCurrentPage(page);
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      // Call your search function here with the searchTerm
+      console.log("Search term:", searchTerm);
+      getAverageLeadsStats(1, perPage, startDate, endDate);
+    }, 500); // Adjust the delay as needed (e.g., 300 milliseconds)
+
+    return () => clearTimeout(delayDebounceFn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
+
+  const handleDateRangeSelect = (selectedDates) => {
+    console.log(selectedDates);
+    if (selectedDates && selectedDates.from && selectedDates.to) {
+      setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
+      setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
+      console.log(startDate, endDate);
+      setDate(selectedDates);
+
+      getAverageLeadsStats(1, perPage, startDate, endDate);
     }
   };
 
@@ -91,103 +116,92 @@ const AverageLeads = () => {
     console.log("handle rows change");
     if (newPerPage !== perPage) {
       setLoading(true);
-      getAverageLeadsStats(page, newPerPage);
+      getAverageLeadsStats(page, newPerPage, startDate, endDate);
       setPerPage(newPerPage);
     }
   };
 
-  const handleDateRangeSelect = (selectedDates) => {
-    if (selectedDates && selectedDates.from && selectedDates.to) {
-      setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
-      setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
-      setDate(selectedDates);
-
-      getAverageLeadsStats(1, perPage);
+  const handlePageChange = (page) => {
+    console.log("handle page change " + page + " " + currentPage);
+    if (page !== currentPage) {
+      setLoading(true);
+      getAverageLeadsStats(page, perPage, startDate, endDate);
+      setCurrentPage(page);
     }
   };
 
-  const handleChange = (e) => {
-    setSearchTerm(e.target.value);
-  };
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      // Call your search function here with the searchTerm
-      console.log("Search term:", searchTerm);
-      getAverageLeadsStats(1, perPage);
-    }, 500); // Adjust the delay as needed (e.g., 300 milliseconds)
-
-    return () => clearTimeout(delayDebounceFn);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm]);
   const columns = [
     {
       name: "Realtor",
-      selector: (row) => row.agentName,
+      selector: (row) => row.firstName + " " + row.lastName,
       sortable: true,
     },
     {
-      name: "Week To Date",
-      selector: (row) => (row.averageLeadsPerWeek ? row.leadsPerWeek : 0),
-      sortable: true,
-    },
-    {
-      name: "Month To Date",
-      selector: (row) => (row.averageLeadsPerMonth ? row.leadsPerMonth : 0),
-      sortable: true,
-    },
-    {
-      name: "Year To Date",
-      selector: (row) => (row.averageLeadsPerYear ? row.leadsPerYear : 0.0),
+      name: "Total leads",
+      selector: (row) => (row.leadsCount ? row.leadsCount : 0),
       sortable: true,
     },
   ];
 
+  const dateButtonSelected = async (button) => {
+    if (button === "dateRange" && selectedButton == "dateRange") {
+      setSelectedButton("");
+    } else {
+      setSelectedButton(button);
+      var start = "";
+      var end = "";
+      if (button === "wtd") {
+        // get start of Week
+        end = moment().format("YYYY-MM-DD");
+        start = moment().startOf("week").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+        await getAverageLeadsStats(1, perPage, start, end);
+      }
+
+      if (button === "mtd") {
+        // get start of Month
+        end = moment().format("YYYY-MM-DD");
+        start = moment().startOf("month").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+
+        await getAverageLeadsStats(1, perPage, start, end);
+      }
+
+      if (button === "ytd") {
+        start = moment().startOf("year").format("YYYY-MM-DD");
+        end = moment().format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+
+        await getAverageLeadsStats(1, perPage, start, end);
+      }
+
+      if (button === "lastYear") {
+        start = moment()
+          .subtract(1, "year")
+          .startOf("year")
+          .format("YYYY-MM-DD");
+        end = moment().subtract(1, "year").endOf("year").format("YYYY-MM-DD");
+        setStartDate(start);
+        setEndDate(end);
+
+        await getAverageLeadsStats(1, perPage, start, end);
+      }
+    }
+  };
+
   return (
     <div className="flex flex-col bg-white p-6 rounded-md">
-      <p className="py-3 uppercase">Average Leads Since Account Creation</p>
+      <p className="py-3 uppercase flex items-center space-x-3">
+        <span> Average Leads </span>
+        <small className="text-sm">
+          ({startDate} to {endDate})
+        </small>{" "}
+      </p>
       <hr />
-      {/* <div className="flex justify-between mt-3">
-        <div className="flex space-x-3">
-          <div className="flex space-x-2 items-center">
-            <label htmlFor="From">From</label>
-            <input
-              className="focus:outline-none border rounded-md px-1"
-              type="date"
-              id="From"
-              name="From"
-            />
-          </div>
-          <div className="flex space-x-2 items-center">
-            <label htmlFor="To">To </label>
-            <input
-              className="focus:outline-none border rounded-md px-1"
-              type="date"
-              id="To"
-              name="To"
-            />
-          </div>
-        </div>
-        <div className="flex space-x-3 items-center">
-          <button
-            type="button"
-            className="border border-blue-600 text-black rounded-md px-3 cursor-pointer"
-          >
-            Per Week
-          </button>
-          <button
-            type="button"
-            className="border border-green-600 text-black rounded-md px-3"
-          >
-            Per Month
-          </button>
-          <button
-            type="button"
-            className="border border-red-600 text-black rounded-md px-3"
-          >
-            Per Year
-          </button>
-        </div>
-      </div> */}
+
       <div className="flex justify-between p-2">
         <div>
           <Input
@@ -197,7 +211,41 @@ const AverageLeads = () => {
             onChange={handleChange}
           />
         </div>
-        <div>
+        <div className="flex">
+          <div className="flex space-x-2">
+            <Button
+              className={`${
+                selectedButton == "mtd" ? "bg-blue-500" : "bg-black"
+              }`}
+              onClick={() => dateButtonSelected("mtd")}
+            >
+              MTD
+            </Button>
+            <Button
+              className={`${
+                selectedButton == "wtd" ? "bg-blue-500" : "bg-black"
+              }`}
+              onClick={() => dateButtonSelected("wtd")}
+            >
+              WTD
+            </Button>
+            <Button
+              className={`${
+                selectedButton == "ytd" ? "bg-blue-500" : "bg-black"
+              }`}
+              onClick={() => dateButtonSelected("ytd")}
+            >
+              YTD
+            </Button>
+            <Button
+              className={`${
+                selectedButton == "lastYear" ? "bg-blue-500" : "bg-black"
+              }`}
+              onClick={() => dateButtonSelected("lastYear")}
+            >
+              Last Year
+            </Button>
+          </div>
           <div className={cn("grid gap-2", "")}>
             <Popover>
               <PopoverTrigger asChild>
