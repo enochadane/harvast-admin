@@ -112,11 +112,33 @@ const AverageLeads = () => {
     }
   };
 
+  //   const handlePerRowsChange = async (newPerPage) => {
+  //     console.log("handle rows change");
+  //     console.log("new per page " + newPerPage);
+
+  //     if (newPerPage !== perPage) {
+  //       setLoading(true);
+  //       getAverageLeadsStats(currentPage, newPerPage, startDate, endDate);
+  //       setPerPage(newPerPage);
+  //     }
+  //   };
+
+  //   const handlePageChange = (page) => {
+  //     console.log("handle page change " + page + " " + currentPage);
+  //     if (page !== currentPage) {
+  //       setLoading(true);
+  //       getAverageLeadsStats(page, perPage, startDate, endDate);
+  //       setCurrentPage(page);
+  //     }
+  //   };
+
   const handlePerRowsChange = async (newPerPage, page) => {
     console.log("handle rows change");
+    console.log("new per page " + newPerPage);
+
     if (newPerPage !== perPage) {
       setLoading(true);
-      getAverageLeadsStats(page, newPerPage, startDate, endDate);
+      //   getAverageLeadsStats(page, newPerPage, startDate, endDate);
       setPerPage(newPerPage);
     }
   };
@@ -125,10 +147,14 @@ const AverageLeads = () => {
     console.log("handle page change " + page + " " + currentPage);
     if (page !== currentPage) {
       setLoading(true);
-      getAverageLeadsStats(page, perPage, startDate, endDate);
+      //   getAverageLeadsStats(page, perPage, startDate, endDate);
       setCurrentPage(page);
     }
   };
+
+  useEffect(() => {
+    getAverageLeadsStats(currentPage, perPage, startDate, endDate);
+  }, [currentPage, perPage]);
 
   const columns = [
     {
@@ -296,7 +322,9 @@ const AverageLeads = () => {
           paginationServer
           paginationTotalRows={totalRows}
           paginationPerPage={perPage}
-          onChangeRowsPerPage={handlePerRowsChange}
+          onChangeRowsPerPage={(newPerPage) =>
+            handlePerRowsChange(newPerPage, currentPage)
+          }
           onChangePage={handlePageChange}
           fixedHeader
           className="h-full"
