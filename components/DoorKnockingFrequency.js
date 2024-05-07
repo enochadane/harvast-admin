@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
 import { environment, jwtToken, loggedInState } from "@/recoil_state";
 import { useRecoilState } from "recoil";
@@ -121,6 +121,7 @@ const DoorKnockingFrequency = () => {
       alert("Start date cannot be greater than end date");
       return;
     }
+
     setLoading(true);
     getDoorKnockingStats(currentPage, perPage);
   };
@@ -130,10 +131,14 @@ const DoorKnockingFrequency = () => {
       setStartDate(moment(selectedDates.from).format("YYYY-MM-DD"));
       setEndDate(moment(selectedDates.to).format("YYYY-MM-DD"));
       setDate(selectedDates);
-
-      handleDateFilter();
     }
   };
+
+  useEffect(() => {
+    console.log("start date", startDate);
+    console.log("end date", endDate);
+    handleDateFilter();
+  }, [startDate, endDate]);
 
   const perWeekFilter = () => {
     setCurrentFilter("week");
@@ -300,6 +305,7 @@ const DoorKnockingFrequency = () => {
           data={dataSets}
           pagination
           paginationServer
+          paginationRowsPerPageOptions={[25, 50, 100, 200]}
           paginationTotalRows={totalRows}
           paginationPerPage={perPage}
           onChangeRowsPerPage={handlePerRowsChange}

@@ -321,6 +321,7 @@ const AverageLeads = () => {
           pagination
           paginationServer
           paginationTotalRows={totalRows}
+          paginationRowsPerPageOptions={[25, 50, 100, 200]}
           paginationPerPage={perPage}
           onChangeRowsPerPage={(newPerPage) =>
             handlePerRowsChange(newPerPage, currentPage)
