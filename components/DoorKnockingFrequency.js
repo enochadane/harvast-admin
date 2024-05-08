@@ -81,16 +81,19 @@ const DoorKnockingFrequency = () => {
     {
       name: "Realtor",
       selector: (row) => row.firstName + " " + row.lastName,
+      sortable: true,
     },
     {
       name: "Doors Knocked",
       selector: (row) => row.doorsKnocked, //(( / row.totalLeads[0].totalLeads) * 100).toFixed(0) + "%",
+      sortable: true,
     },
 
     {
       name: "Total Leads",
       selector: (row) =>
         row.totalLeads[0].totalLeads ? row.totalLeads[0].totalLeads : 0,
+      sortable: true,
     },
   ];
 

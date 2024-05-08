@@ -164,25 +164,30 @@ const LeadCreationStats = () => {
     {
       name: "Realtor",
       selector: (row) => row.firstName + " " + row.lastName,
+      sortable: true,
     },
     {
       name: "All Leads",
       selector: (row) => row.allLeads,
+      sortable: true,
     },
     {
       name: "Hot Leads",
       selector: (row) =>
         ((row.hotLeads / row.allLeads) * 100).toFixed(0) + " %",
+      sortable: true,
     },
     {
       name: "Warm Leads",
       selector: (row) =>
         ((row.warmLeads / row.allLeads) * 100).toFixed(0) + " %",
+      sortable: true,
     },
     {
       name: "Cold Leads",
       selector: (row) =>
         ((row.coldLeads / row.allLeads) * 100).toFixed(0) + " %",
+      sortable: true,
     },
   ];
   const handlePageChange = (page) => {

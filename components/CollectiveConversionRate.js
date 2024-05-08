@@ -70,6 +70,7 @@ const CollectiveConversionRate = () => {
     {
       name: "Realtor",
       selector: (row) => row.firstName + " " + row.lastName,
+      sortable: true,
     },
 
     // {
@@ -98,6 +99,7 @@ const CollectiveConversionRate = () => {
 
         return ((hotLeads / totalLeads) * 100).toFixed(0) + " %"; // Calculate and round to 2 decimal places
       },
+      sortable: true,
     },
     {
       name: "Warm",
@@ -116,6 +118,7 @@ const CollectiveConversionRate = () => {
 
         return ((warmLeads / totalLeads) * 100).toFixed(0) + " %"; // Calculate and round to 2 decimal places
       },
+      sortable: true,
     },
     {
       name: "Cold",
@@ -134,6 +137,7 @@ const CollectiveConversionRate = () => {
 
         return ((coldLeads / totalLeads) * 100).toFixed(0) + " %"; // Calculate and round to 2 decimal places
       },
+      sortable: true,
     },
     {
       name: "All",
@@ -148,6 +152,7 @@ const CollectiveConversionRate = () => {
 
         return totalLeads;
       },
+      sortable: true,
     },
   ];
 
