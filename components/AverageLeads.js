@@ -30,6 +30,10 @@ const AverageLeads = () => {
   const [env] = useRecoilState(environment);
   const [isLoggedIn, setIsLoggedIn] = useRecoilState(loggedInState);
 
+  const [textAverage, setTextAverage] = useState("Average Leads in Date Range");
+
+  const [noOfDays, setNoOfDays] = useState(1);
+
   const [startDate, setStartDate] = useState(
     moment().startOf("week").format("YYYY-MM-DD")
   );
@@ -163,8 +167,9 @@ const AverageLeads = () => {
       sortable: true,
     },
     {
-      name: "Total leads",
-      selector: (row) => (row.leadsCount ? row.leadsCount : 0),
+      name: textAverage + " (" + noOfDays + " days)",
+      selector: (row) =>
+        row.leadsCount ? (row.leadsCount / noOfDays).toFixed(2) : 0,
       sortable: true,
     },
   ];
@@ -218,6 +223,19 @@ const AverageLeads = () => {
     }
   };
 
+  useEffect(() => {
+    if (selectedButton === "mtd") {
+      setTextAverage("Average Leads in Month to Date");
+    } else if (selectedButton === "wtd") {
+      setTextAverage("Average Leads in Week to Date");
+    } else if (selectedButton === "ytd") {
+      setTextAverage("Average Leads in Year to Date");
+    } else if (selectedButton === "lastYear") {
+      setTextAverage("Average Leads in Last Year");
+    }
+    setNoOfDays(moment(endDate).diff(startDate, "days") + 1); // +1 to include the end date
+  }, [selectedButton, startDate, endDate]);
+
   return (
     <div className="flex flex-col bg-white p-6 rounded-md">
       <p className="py-3 uppercase flex items-center space-x-3">
@@ -241,19 +259,19 @@ const AverageLeads = () => {
           <div className="flex space-x-2">
             <Button
               className={`${
-                selectedButton == "mtd" ? "bg-blue-500" : "bg-black"
-              }`}
-              onClick={() => dateButtonSelected("mtd")}
-            >
-              MTD
-            </Button>
-            <Button
-              className={`${
                 selectedButton == "wtd" ? "bg-blue-500" : "bg-black"
               }`}
               onClick={() => dateButtonSelected("wtd")}
             >
               WTD
+            </Button>
+            <Button
+              className={`${
+                selectedButton == "mtd" ? "bg-blue-500" : "bg-black"
+              }`}
+              onClick={() => dateButtonSelected("mtd")}
+            >
+              MTD
             </Button>
             <Button
               className={`${
